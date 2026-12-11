@@ -41,7 +41,6 @@
 
 <script>
 	import { specializationList } from "../utils/dataImporter";
-	import { decodedSlots } from "../utils/urlEncorder";
 	import coreService from "../utils/coreService";
 
 	export default {

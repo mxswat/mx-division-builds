@@ -9,7 +9,10 @@
 		"build-stage": "vite build --mode staging --outDir dist-staging",
 		"build-prod": "vite build",
 		"preview": "vite preview",
-		"lint": "eslint src",
+		"lint": "eslint src tests",
+		"test": "vitest run",
+		"test:e2e": "playwright test",
+		"test:e2e:update": "playwright test --update-snapshots",
 		"gh-pages-deploy": "node scripts/gh-pages-deploy.js"
 	},
 	"dependencies": {
@@ -28,13 +31,15 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.66.0",
 		"@vitejs/plugin-vue2": "^2.3.4",
 		"eslint": "^10.17.0",
 		"eslint-plugin-vue": "^10.13.0",
 		"execa": "4.0.3",
 		"globals": "^17.15.0",
 		"sass": "^1.109.0",
-		"vite": "^7.3.8"
+		"vite": "^7.3.8",
+		"vitest": "^5.1.2"
 	},
 	"engines": {
 		"node": ">=22.12"

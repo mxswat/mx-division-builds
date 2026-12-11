@@ -82,7 +82,7 @@
 				}
 				console.log("IsEverythingLoadedPromise Complete");
 				this.inProduction =
-					process.env.NODE_ENV !== "production" ? false : true;
+					import.meta.env.MODE === "production";
 				newFeatureGlow("screenshotBTT");
 			}).catch(() => {
 				this.errorOnGetData = true;
@@ -102,8 +102,8 @@
 </script>
 
 <style lang="scss">
-	@import "../node_modules/ag-grid-community/dist/styles/ag-grid.css";
-	@import "../node_modules/ag-grid-community/dist/styles/ag-theme-alpine-dark.css";
+	@import "ag-grid-community/dist/styles/ag-grid.css";
+	@import "ag-grid-community/dist/styles/ag-theme-alpine-dark.css";
 	@import "./style/main.scss";
 	@import "./style/_include-media.scss";
 

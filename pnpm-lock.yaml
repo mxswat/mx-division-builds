@@ -13,12 +13,6 @@ importers:
 
   .:
     dependencies:
-      ag-grid-community:
-        specifier: 24.1.0
-        version: 24.1.0
-      ag-grid-vue3:
-        specifier: 24.1.1
-        version: 24.1.1(ag-grid-community@24.1.0)(vue-class-component@8.0.0-rc.1(vue@3.5.47))(vue@3.5.47)
       html2canvas:
         specifier: 1.0.0-rc.7
         version: 1.0.0-rc.7
@@ -32,7 +26,7 @@ importers:
         specifier: 1.58.4
         version: 1.58.4(patch_hash=e07997a81e6bc514abb7d78b91f53cfe7e3f111a1d90b3f2962ca8464ce8d4c4)
       reka-ui:
-        specifier: ^2.12.0
+        specifier: 2.12.0
         version: 2.12.0(vue@3.5.47)
       rxjs:
         specifier: 6.5.5
@@ -40,9 +34,6 @@ importers:
       vue:
         specifier: 3.5.47
         version: 3.5.47
-      vue-class-component:
-        specifier: 8.0.0-rc.1
-        version: 8.0.0-rc.1(vue@3.5.47)
       vue-router:
         specifier: 5.7.1
         version: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(esbuild@0.28.2)(sass@1.109.0))(vue@3.5.47)
@@ -835,16 +826,6 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  ag-grid-community@24.1.0:
-    resolution: {integrity: sha512-pWnWphuDcejZ8ahf6C734EpCx3XQ6dHEZWMWTlCdHNT0mZBLJ4YKCGACX+ttAEtSX2MGM3G13JncvuratUlYag==}
-
-  ag-grid-vue3@24.1.1:
-    resolution: {integrity: sha512-oJGt3AdXicw5t/svnv4FvkYCpJ3ih+1yppKKc8i7GdGtkKMwImjICB9ykCHRRjgto5oR0cSLobxnaUaipv5f2w==}
-    peerDependencies:
-      ag-grid-community: ~24.1.0
-      vue: ^3.0.0
-      vue-class-component: '>= ^8.0.0-beta.3'
-
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
@@ -1591,11 +1572,6 @@ packages:
       jsdom:
         optional: true
 
-  vue-class-component@8.0.0-rc.1:
-    resolution: {integrity: sha512-w1nMzsT/UdbDAXKqhwTmSoyuJzUXKrxLE77PCFVuC6syr8acdFDAq116xgvZh9UCuV0h+rlCtxXolr3Hi3HyPQ==}
-    peerDependencies:
-      vue: ^3.0.0
-
   vue-eslint-parser@10.5.1:
     resolution: {integrity: sha512-+6J6+BESWcaJTaYFT5lT8a+PGlhGxlAqWflxz2pkitiZqH6gPd+WmpSjM2gRe86r/EZ841yxOjHbdtvO7exRlw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -2205,14 +2181,6 @@ snapshots:
       acorn: 8.19.2
 
   acorn@8.19.2: {}
-
-  ag-grid-community@24.1.0: {}
-
-  ag-grid-vue3@24.1.1(ag-grid-community@24.1.0)(vue-class-component@8.0.0-rc.1(vue@3.5.47))(vue@3.5.47):
-    dependencies:
-      ag-grid-community: 24.1.0
-      vue: 3.5.47
-      vue-class-component: 8.0.0-rc.1(vue@3.5.47)
 
   ajv@6.15.0:
     dependencies:
@@ -2898,10 +2866,6 @@ snapshots:
       why-is-node-running: 3.2.1
     transitivePeerDependencies:
       - msw
-
-  vue-class-component@8.0.0-rc.1(vue@3.5.47):
-    dependencies:
-      vue: 3.5.47
 
   vue-eslint-parser@10.5.1(eslint@10.17.0):
     dependencies:

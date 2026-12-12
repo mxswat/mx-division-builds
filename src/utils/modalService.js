@@ -6,7 +6,6 @@ import { cleanLocalSHDLevels } from "../utils/SHDutils";
 import ScreenshotModal from "../components/Modals/ScreenshotModal";
 import VersionModal from "../components/Modals/VersionModal";
 
-import { gearHeaders, weaponsHeaders } from "./agGridDefaults";
 import { modal } from "./modal";
 
 function noScroll(params) {
@@ -65,7 +64,6 @@ const openWeaponsModal = function(weaponLists, onModalClose) {
 		{
 			gearData: weaponLists,
 			onModalClose: onModalClose,
-			tableHeaders: weaponsHeaders,
 		},
 		{
 			title: "Choose weapon",

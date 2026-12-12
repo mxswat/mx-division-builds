@@ -103,8 +103,6 @@
 </script>
 
 <style lang="scss">
-	@import "ag-grid-community/dist/styles/ag-grid.css";
-	@import "ag-grid-community/dist/styles/ag-theme-alpine-dark.css";
 	@import "./style/main.scss";
 	@import "./style/_include-media.scss";
 	@import "./style/vue-js-modal.scss";

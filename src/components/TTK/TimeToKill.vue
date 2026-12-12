@@ -59,9 +59,10 @@
 		created() {
 			TTKCoreService.subscribeToCoreWeaponData().subscribe(
 				(tableData) => {
-					this.updateTables(tableData);
 					if (this.isCHCandHSDSet()) {
 						this.applyCHCandHSDtoTheTables();
+					} else {
+						this.updateTables(tableData);
 					}
 				}
 			);
@@ -72,9 +73,11 @@
 				this.data = data;
 			},
 			applyCHCandHSDtoTheTables() {
-				TTKCoreService.applyCHCandHSDtoTheTables(
-					this.criticalChance,
-					this.headshotChance
+				this.updateTables(
+					TTKCoreService.getTablesWithCHCandHSD(
+						this.criticalChance,
+						this.headshotChance
+					)
 				);
 			},
 			isCHCandHSDSet() {

@@ -636,6 +636,12 @@
 							"coreThree",
 							"modTwo",
 						];
+						// Values left over from the previous build go first, Ammo Dump
+						// and Claws Out have the same attribute in two places
+						stats.forEach((stat) => {
+							delete this.currentGear[stat]?.StatValue;
+							delete this.currentGear[stat]?.StatValueModTwo;
+						});
 						for (let idx = 1; idx < stats.length; idx++) {
 							const stat = stats[idx];
 							const currentStatToUpdate = this.currentGear[stat];
@@ -663,6 +669,9 @@
 								}
 							}
 						}
+					} else {
+						// empty in this build, same as "Empty Slot" in the modal
+						this.currentGear = undefined;
 					}
 				});
 			},

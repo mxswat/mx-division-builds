@@ -306,8 +306,14 @@
 								// Assigning through the reactive object so it stays reactive and
 								// to trigger watch deep when it changes into StatInput
 								currentStatToUpdate[`StatValue${slot}`] = valueToImport;
+							} else if (currentStatToUpdate) {
+								// left over from the previous build
+								delete currentStatToUpdate[`StatValue${slot}`];
 							}
 						}
+					} else {
+						// empty in this build, same as "Empty Slot" in the modal
+						this.currentSkill = undefined;
 					}
 					if (this.debug) {
 						console.warn(`(END) :`);

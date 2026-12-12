@@ -67,13 +67,14 @@
 		data() {
 			return {};
 		},
-		created() {
-			if (this.encodedBuild) {
-				updatedInput$.next(this.encodedBuild);
-			}
-			window.addEventListener("popstate", (event) => {
-				updatedInput$.next(this.$route.params.encodedBuild);
-			});
+		watch: {
+			// first load, Back and Forward, and opening another link in the same tab
+			encodedBuild: {
+				handler(link) {
+					updatedInput$.next(link);
+				},
+				immediate: true,
+			},
 		},
 		methods: {},
 	};

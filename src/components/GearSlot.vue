@@ -375,42 +375,43 @@
 				this.currentGear.core = this.coreAttributes.find(
 					(attribute) => attribute.label === this.currentGear.filters.core
 				);
-				if (data.coreTwo !== null) {
-					this.currentGear.coreTwo = this.coreAttributes.find(
-						(attribute) => attribute.label === this.currentGear.filters.coreTwo
-					);
-				}
-				if (data.coreThree !== null) {
-					this.currentGear.coreThree = this.coreAttributes.find(
-						(attribute) =>
-							attribute.label === this.currentGear.filters.coreThree
-					);
-				}
-				if (this.currentGear.quality === "Named") {
-					this.currentGear.attributeOne = this.allGearAttributes.find(
-						(attribute) =>
-							attribute.Quality === "N" &&
-							attribute.Stat === this.currentGear.filters.attributeOne
-					);
-				} else {
-					this.currentGear.attributeOne = this.allGearAttributes.find(
-						(attribute) =>
-							attribute.Stat === this.currentGear.filters.attributeOne
-					);
-				}
-				this.currentGear.attributeTwo = this.allGearAttributes.find(
-					(attribute) =>
-						attribute.Stat === this.currentGear.filters.attributeTwo
+				this.setFixedStats();
+				this.currentGear.attributeOne = this.findAttribute(
+					this.currentGear.filters.attributeOne
 				);
-				this.currentGear.attributeThree = this.allGearAttributes.find(
-					(attribute) =>
-						attribute.Stat === this.currentGear.filters.attributeThree
+				this.currentGear.attributeTwo = this.findAttribute(
+					this.currentGear.filters.attributeTwo
 				);
 				if (data.Talent !== null) {
 					this.currentGear.talent = this.allTalents.find((talent) => {
 						return talent.Talent === this.currentGear.filters.talent;
 					});
 				}
+			},
+			// Named items have their own version of some attributes
+			findAttribute(stat) {
+				const attributes = this.allGearAttributes.filter(
+					(attribute) => attribute.Stat === stat
+				);
+				return (
+					(this.currentGear.quality === "Named" &&
+						attributes.find((attribute) => attribute.Quality === "N")) ||
+					attributes[0]
+				);
+			},
+			// The stats that only depend on the item
+			setFixedStats() {
+				// Own copies, core one can be the same stat with another value
+				const findCore = (label) => {
+					const core = coreAttributes.find((core) => core.label === label);
+					return core && { ...core };
+				};
+				const { filters } = this.currentGear;
+				this.currentGear.coreTwo = findCore(filters.coreTwo);
+				this.currentGear.coreThree = findCore(filters.coreThree);
+				this.currentGear.attributeThree = this.findAttribute(
+					filters.attributeThree
+				);
 			},
 			openGearModal() {
 				openGearModal(this.gearList, this.name, this.onModalClose);
@@ -517,7 +518,7 @@
 				return attributes.filter((attribute) => {
 					return !otherAttribute
 						? true
-						: otherAttribute.index !== attribute.index;
+						: otherAttribute.Stat !== attribute.Stat;
 				});
 			},
 			filterGearTalents(talents) {
@@ -552,17 +553,34 @@
 						this.currentGear.core = this.coreAttributes.find(
 							(attribute) => attribute.index === parseInt(splittedIdS[3])
 						);
-						// These are fixed by the item, same as in onModalClose
-						const findCore = (label) =>
-							this.coreAttributes.find((attribute) => attribute.label === label);
-						this.currentGear.coreTwo = findCore(fromUrlGear.filters.coreTwo);
-						this.currentGear.coreThree = findCore(fromUrlGear.filters.coreThree);
+						this.setFixedStats();
 						if (fromUrlGear.quality === "Exotic" && this.currentGear.coreTwo) {
-							this.currentGear.core = findCore(fromUrlGear.filters.core);
+							this.currentGear.core = this.coreAttributes.find(
+								(attribute) => attribute.label === fromUrlGear.filters.core
+							);
 						}
-						this.currentGear.attributeThree = this.allGearAttributes.find(
-							(attribute) => attribute.Stat === fromUrlGear.filters.attributeThree
-						);
+						// Places of the typed values in the link, see wearableToIds.
+						// The one of attribute three is not in the link
+						const valueFields = {
+							core: 6,
+							attributeOne: 7,
+							attributeTwo: 8,
+							mod: 9,
+							coreTwo: 12,
+							coreThree: 13,
+							modTwo: 15,
+						};
+						if (fromUrlGear.quality === "Named") {
+							// Old links can have the wrong version of a fixed attribute,
+							// a typed value does not fit the right one then
+							["attributeOne", "attributeTwo"].forEach((stat) => {
+								const fixed = this.findAttribute(fromUrlGear.filters[stat]);
+								if (fixed && fixed !== this.currentGear[stat]) {
+									this.currentGear[stat] = fixed;
+									splittedIdS[valueFields[stat]] = "0";
+								}
+							});
+						}
 						if (
 							fromUrlGear.itemName === "Claws Out" &&
 							this.currentGear.attributeTwo === this.currentGear.attributeOne
@@ -580,17 +598,6 @@
 							(talent) => talent.index === parseInt(splittedIdS[5])
 						);
 
-						// Places of the typed values in the link, see wearableToIds.
-						// The one of attribute three is not in the link
-						const valueFields = {
-							core: 6,
-							attributeOne: 7,
-							attributeTwo: 8,
-							mod: 9,
-							coreTwo: 12,
-							coreThree: 13,
-							modTwo: 15,
-						};
 						// Values left over from the previous build go first, two stats
 						// can be the same object
 						[...Object.keys(valueFields), "attributeThree"].forEach((stat) => {

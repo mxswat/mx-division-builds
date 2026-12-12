@@ -19,9 +19,12 @@ class DPSChartCoreService {
 	}
 
 	addCoreWeaponData(slot, weaponStats) {
+		this._subjects[slot].next(this.buildTables(weaponStats));
+	}
+
+	buildTables(weaponStats) {
 		if (weaponStats.weaponName == null) {
-			this._subjects[slot].next(undefined);
-			return;
+			return undefined;
 		}
 
 		const weaponTTKData = [];
@@ -54,10 +57,10 @@ class DPSChartCoreService {
 			}
 			weaponTTKData.push({ rowData, headers });
 		}
-		this._subjects[slot].next({
+		return {
 			weaponName: weaponStats.weaponName,
 			tables: weaponTTKData,
-		});
+		};
 	}
 
 	// Reduce enemyHP untill it's 0
@@ -103,17 +106,14 @@ class DPSChartCoreService {
 		}
 	}
 
-	applyCHCandHSDtoTheTables(chc, hsd) {
-		["Primary", "Secondary", "SideArm"].forEach((slot) => {
-			const weaponStat = StatsService.getWeaponStatsPerSlot(
-				slot,
-				chc,
-				hsd
-			);
-			if (weaponStat.weaponName) {
-				this.addCoreWeaponData(slot, weaponStat);
-			}
-		});
+	// Returns the tables instead of sending them to the subjects,
+	// the component listens to those and would recalculate forever
+	getTablesWithCHCandHSD(chc, hsd) {
+		return ["Primary", "Secondary", "SideArm"].map((slot) =>
+			this.buildTables(
+				StatsService.getWeaponStatsPerSlot(slot, chc, hsd)
+			)
+		);
 	}
 }
 

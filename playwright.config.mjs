@@ -9,7 +9,6 @@ const port = 4321;
 const env = {
 	BASE_URL: "/mx-division-builds/",
 	VUE_APP_TITLE: "test",
-	VUE_APP_DB_VERSION: "test",
 };
 if (fs.existsSync(dataDir)) {
 	for (const file of fs.readdirSync(dataDir)) {

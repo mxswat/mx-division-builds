@@ -4,11 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  plotly.js-dist@1.58.4:
-    hash: e07997a81e6bc514abb7d78b91f53cfe7e3f111a1d90b3f2962ca8464ce8d4c4
-    path: patches/plotly.js-dist@1.58.4.patch
-
 importers:
 
   .:
@@ -22,9 +17,9 @@ importers:
       papaparse:
         specifier: 5.2.0
         version: 5.2.0
-      plotly.js-dist:
-        specifier: 1.58.4
-        version: 1.58.4(patch_hash=e07997a81e6bc514abb7d78b91f53cfe7e3f111a1d90b3f2962ca8464ce8d4c4)
+      plotly.js-basic-dist:
+        specifier: 4.3.1
+        version: 4.3.1
       reka-ui:
         specifier: 2.12.0
         version: 2.12.0(vue@3.5.47)
@@ -1327,8 +1322,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  plotly.js-dist@1.58.4:
-    resolution: {integrity: sha512-oXCTRJFN8FBsHZSQPYoM3LuJQchPUrf6sOXFC0EFdvcr5lmJmLcAsW74jDy9PkRpm3PB+A+2oY1hsUMmk2eZbw==}
+  plotly.js-basic-dist@4.3.1:
+    resolution: {integrity: sha512-YRPpME/YLztTGjdjyzvTeqyP3uYbDfasZXap5rwaXXEBgdGD9SBhXavrrLNKZDpdgYIEjrNpsImMaRAdQ7Hy7A==}
 
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
@@ -2664,7 +2659,7 @@ snapshots:
     dependencies:
       playwright-core: 1.66.0
 
-  plotly.js-dist@1.58.4(patch_hash=e07997a81e6bc514abb7d78b91f53cfe7e3f111a1d90b3f2962ca8464ce8d4c4): {}
+  plotly.js-basic-dist@4.3.1: {}
 
   postcss-selector-parser@7.2.1:
     dependencies:

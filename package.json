@@ -9,7 +9,7 @@
 		"build-stage": "vite build --mode staging --outDir dist-staging",
 		"build-prod": "vite build",
 		"preview": "vite preview",
-		"lint": "eslint src tests",
+		"lint": "eslint src tests scripts",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
 		"test:e2e:update": "playwright test --update-snapshots",

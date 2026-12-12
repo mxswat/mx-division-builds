@@ -11,7 +11,7 @@
 			type="checkbox"
 			style="display: none; visibility: hidden;"
 			:name="name"
-			:checked="value"
+			:checked="modelValue"
 			:disabled="disabled"
 			tabindex="-1"
 			@change.stop="toggle"
@@ -39,12 +39,13 @@
     As such, it exclusively uses CSS styling classes from vue-select as well as the
     OpenIndicator component for the down-arrow on the right side of the button.
 
-    Obviously this component depends on the vue-select library being present.
+    It uses our own v-select-open-indicator component for the arrow.
   */
 	export default {
 		name: "MenuButton",
+		emits: ["update:modelValue", "change"],
 		props: {
-			value: {
+			modelValue: {
 				type: Boolean,
 				default: false,
 			},
@@ -75,7 +76,7 @@
 			},
 		},
 		watch: {
-			value(value) {
+			modelValue(value) {
 				if (this.sync) {
 					this.toggled = !!value;
 				}
@@ -83,7 +84,7 @@
 		},
 		data() {
 			return {
-				toggled: !!this.value,
+				toggled: !!this.modelValue,
 			};
 		},
 		methods: {
@@ -98,7 +99,7 @@
 				if (!this.sync) {
 					this.toggled = toggled;
 				}
-				this.$emit("input", toggled);
+				this.$emit("update:modelValue", toggled);
 				this.$emit("change", {
 					value: toggled,
 					tag: this.tag,

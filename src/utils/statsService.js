@@ -72,14 +72,17 @@ class StatsService {
 			this.statsMapping = this.statsMapping || keyBy(statsMapping, "Stat");
 		}
 
-		this.addStatsFromGear(data.gear);
 		this.addStatsFromSHD(data.SHDLevels);
 
 		if (data.specialization) {
 			this.addStatsFromSpecialization(data.specialization);
 		}
 
+		// Runs before the gear is added, so it finds no brands and changes nothing.
+		// Its values are outdated, check them before moving it below the gear.
 		this.handleBrandEdgeCase(stats.brands);
+
+		this.addStatsFromGear(data.gear);
 
 		// ALWAYS calc weapon damage AFTER all the gear stats
 
@@ -109,8 +112,7 @@ class StatsService {
 		stats$.next(stats);
 	}
 
-	async addStatsFromGear(gearArr) {
-		this.brandsData = await gearData.BrandsData;
+	addStatsFromGear(gearArr) {
 		this.equippedNinjaBikeMessengerBag = false;
 		for (let i = 0; i < gearArr.length; i++) {
 			const gear = gearArr[i];
@@ -118,7 +120,8 @@ class StatsService {
 				// Add to brands OBJ
 				stats.brands[gear.brand] = stats.brands[gear.brand] || [];
 				stats.brands[gear.brand].push(null);
-				if (gear.quality === "Exotic") {
+				// the talent can be missing in the data (Bloody Knuckles)
+				if (gear.quality === "Exotic" && gear.talent) {
 					stats.brands[gear.brand][0] = gear.talent.Desc;
 				}
 				if (gear.core) {

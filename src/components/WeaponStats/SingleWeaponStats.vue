@@ -4,13 +4,13 @@
 			<span class="weapon-name-stat bold">{{ weaponName }}</span>
 			<div class="toggle-chd-hsd">
 				<Toggle
-					@input="updatedToggle()"
 					v-model="toggleHSD"
+					@update:model-value="updatedToggle()"
 					:label="'Toggle Headshot'"
 				></Toggle>
 				<Toggle
-					@input="updatedToggle()"
 					v-model="toggleCHD"
+					@update:model-value="updatedToggle()"
 					:label="'Toggle Critical'"
 				></Toggle>
 			</div>

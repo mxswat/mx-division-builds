@@ -41,7 +41,6 @@
 
 <script>
 	import { specializationList } from "../utils/dataImporter";
-	import { decodedSlots } from "../utils/urlEncorder";
 	import coreService from "../utils/coreService";
 
 	export default {
@@ -89,10 +88,9 @@
 		methods: {
 			initSpec() {
 				coreService.getSlotInit$("Specialization").subscribe((ids) => {
-					const specId = parseInt(ids);
-					if (specId >= 0) {
-						this.currentSpecialization = this.specializations[specId];
-					}
+					// 0 is "(Blank)", it clears the selection
+					this.currentSpecialization =
+						this.specializations[parseInt(ids)] || this.specializations[0];
 				});
 			},
 		},

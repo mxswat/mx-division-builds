@@ -165,7 +165,7 @@ function groupArrayOfObjectsByKey(list, key) {
  */
 function getAppRootPath() {
 	// return window.webpackHotUpdate ? "/" : "/mx-division-builds/";
-	return window.webpackHotUpdate ? "/" : process.env.BASE_URL;
+	return import.meta.env.BASE_URL;
 }
 
 export {

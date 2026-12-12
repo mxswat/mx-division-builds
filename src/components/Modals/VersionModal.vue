@@ -5,6 +5,64 @@
 		</span>
 		<div class="overflow-handler">
 			<p>- - - - - - - - - - - - - - - - - - - -</p>
+			<p>December 12, 2026</p>
+			<h3>Fixes and a faster app</h3>
+			<h4 style="margin-bottom: -10px;">
+				Build links:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Opening another build link in the same tab now loads only that build,
+					and Back and Forward work
+				</li>
+				<li>
+					Extra cores, typed values and the Claws Out attribute no longer get
+					lost when a link is opened
+				</li>
+			</ul>
+			<h4 style="margin-bottom: -10px;">
+				DPS chart and Time To Kill:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Your gear now counts from the start, so many builds show higher damage
+					and faster kills than before
+				</li>
+				<li>
+					Weapons you hide in the chart stay hidden when you change the build
+				</li>
+			</ul>
+			<h4 style="margin-bottom: -10px;">
+				Gear:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Fixed the attributes on Thrive, Hearty, Siphon, Magnet and Turmoil
+				</li>
+				<li>
+					New brand icons added
+				</li>
+			</ul>
+			<h4 style="margin-bottom: -10px;">
+				Data and speed:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Your SHD Watch Levels are now kept when the data is updated
+				</li>
+				<li>
+					Data updates now reach everyone within a day
+				</li>
+				<li>
+					On your next visits the app also starts when the data server is slow
+					or down
+				</li>
+				<li>
+					The app got a big update under the hood and is now less than half the
+					size to download
+				</li>
+			</ul>
+			<p>- - - - - - - - - - - - - - - - - - - -</p>
 			<p>May 28, 2025</p>
 			<h3>Year 7 Season 1 | Brooklyn!</h3>
 			<h4 style="margin-bottom: -10px;">

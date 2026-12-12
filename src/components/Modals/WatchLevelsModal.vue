@@ -66,7 +66,7 @@
 		created() {
 			this.levels = getSHDLevels();
 		},
-		beforeDestroy() {
+		beforeUnmount() {
 			this.onModalClose(this.levels);
 		},
 	};

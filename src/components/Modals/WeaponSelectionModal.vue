@@ -92,7 +92,8 @@
 
 	export default {
 		name: "WeaponSelectionModal",
-		props: ["gearData", "onModalClose", "tableHeaders"],
+		props: ["gearData", "onModalClose"],
+		emits: ["close"],
 		components: {
 			BasicTile,
 			MenuButton,

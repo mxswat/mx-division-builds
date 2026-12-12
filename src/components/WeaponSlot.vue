@@ -97,9 +97,9 @@
 				<MenuButton v-model="showModSlots" :sync="true" label="Mods" />
 			</div>
 			<div class="mods-slots-container" v-if="showModSlots">
-				<template v-for="(mod, i) in modSlots">
+				<template v-for="(mod, i) in modSlots" v-bind:key="i">
 					<template v-if="weaponHasThisMod(mod)">
-						<div class="slot-element mod-slot" v-bind:key="i">
+						<div class="slot-element mod-slot">
 							<v-select
 								:placeholder="'Mod Slot: ' + mod"
 								:clearable="false"
@@ -158,7 +158,6 @@
 	import { WeaponBase } from "../utils/classes";
 	import coreService from "../utils/coreService";
 	import { qualityToCss, getUniqueObject } from "../utils/utils";
-	import Vue from "vue";
 
 	import StatInput from "./StatInput";
 	import ExpertiseInput from "./ExpertiseInput.vue";
@@ -192,7 +191,7 @@
 					);
 				},
 				set(value) {
-					Vue.set(this.currentWeapon.expertise, "StatValue", value);
+					this.currentWeapon.expertise.StatValue = value;
 				},
 			},
 		},
@@ -466,9 +465,12 @@
 							const currentStatToUpdate = this.currentWeapon[stat];
 							const statValueToImport = parseFloat(splittedIdS[6 + idx]);
 							if (currentStatToUpdate && statValueToImport > 0) {
-								// Using Vue set because I want this to be reactive and
+								// Assigning through the reactive object so it stays reactive and
 								// to trigger watch deep when it changes into StatInput
-								Vue.set(currentStatToUpdate, "StatValue", statValueToImport);
+								currentStatToUpdate.StatValue = statValueToImport;
+							} else if (currentStatToUpdate) {
+								// left over from the previous build
+								delete currentStatToUpdate.StatValue;
 							}
 							// Fixed Skill Tier for TDI Kard Custom
 							if (
@@ -487,6 +489,9 @@
 								}
 							}
 						}
+					} else {
+						// empty in this build, same as "Empty Slot" in the modal
+						this.currentWeapon = undefined;
 					}
 				});
 			},

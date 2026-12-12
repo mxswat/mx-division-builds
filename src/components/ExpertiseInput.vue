@@ -4,7 +4,7 @@
 		type="number"
 		step="1"
 		:max="max"
-		:value="value"
+		:value="modelValue"
 		:placeholder="max"
 		v-on:input="updateValue($event.target.value)"
 	/>
@@ -13,13 +13,14 @@
 <script>
 	export default {
 		name: "StatInput",
+		emits: ["update:modelValue"],
 		props: {
-			value: null,
+			modelValue: null,
 			max: null,
 		},
 		methods: {
 			updateValue: function(value) {
-				this.$emit("input", Number(value));
+				this.$emit("update:modelValue", Number(value));
 			},
 		},
 	};

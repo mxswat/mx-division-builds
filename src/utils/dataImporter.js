@@ -11,42 +11,36 @@ const IsEverythingLoadedPromise = new Promise(function(resolve, reject) {
 	IsEverythingLoadedPromiseReject = reject;
 });
 
-const ClientDBVersion = localStorage.getItem("localDBversion") || "";
-let RemoteDBVersion = process.env.VUE_APP_DB_VERSION;
+const VERSION_KEY = "localDBversion";
+const DATE_KEY = "localDBdate";
+const ONE_DAY = 24 * 60 * 60 * 1000;
 
-function getFromGoogleDrive(dataSources, listToPopulate) {
-	for (let i = 0; i < dataSources.length; i++) {
-		const DataTableName = dataSources[i].key;
-		const url = dataSources[i].url;
-		if (!ClientDBVersion || ClientDBVersion !== RemoteDBVersion) {
-			listToPopulate[DataTableName] = new Promise((resolve, reject) => {
-				Papa.parse(url, {
-					download: true,
-					complete: function(incomingData, fileName) {
-						try {
-							// console.log("Parsing complete:", incomingData, fileName);
-							const headers = incomingData.data.shift();
-							let result = csvToArrayWithKeys(headers, incomingData.data);
-							localStorage.setItem(DataTableName, JSON.stringify(result));
-							resolve(result);
-						} catch (error) {
-							reject(
-								"Something when wrong during the download of one data table"
-							);
-						}
-					},
-					error: function returnError(params) {
-						reject(
-							"Something when wrong during the download of one data table"
-						);
-					},
-				});
-			});
-		} else {
-			const localData = localStorage.getItem(DataTableName);
-			listToPopulate[DataTableName] = Promise.resolve(JSON.parse(localData));
-		}
-	}
+// Gives up waiting for a server that does not answer
+function withTimeout(promise) {
+	return Promise.race([
+		promise,
+		new Promise((resolve, reject) =>
+			setTimeout(() => reject(new Error("No answer in time")), 10000)
+		),
+	]);
+}
+
+function downloadTable(url) {
+	return new Promise((resolve, reject) => {
+		Papa.parse(url, {
+			download: true,
+			complete: (incomingData) => {
+				const headers = incomingData.data.shift();
+				const table = csvToArrayWithKeys(headers, incomingData.data);
+				// An error page is not a table
+				if (!table.length || headers[0].trim().startsWith("<")) {
+					reject(new Error("Not a data table"));
+				}
+				resolve(table);
+			},
+			error: reject,
+		});
+	});
 }
 
 const urls = ["gear", "weapons"];
@@ -84,40 +78,63 @@ const VendorPromises = Promise.all(
 	};
 });
 
-// DB.version path
-const path = getAppRootPath() + "DB.Version";
+async function getRemoteVersion() {
+	const path = getAppRootPath() + "DB.Version";
+	// Disable browser cache for the DB version using new Date
+	const response = await fetch(`${path}?${new Date().toISOString()}`);
+	const version = (await response.text()).trim();
+	// An error page is not a version
+	if (!response.ok || !/^[\w.-]{1,20}$/.test(version)) {
+		throw new Error("DB.Version is not a version");
+	}
+	return version;
+}
 
-// Disable browser cache for the DB version using new Date
-fetch(`${path}?${new Date().toISOString()}`, { method: "GET" })
-	.then((response) => response.blob())
-	.then((blob) => blob.text())
-	.then((DownloadedDBVersion) => {
-		RemoteDBVersion = DownloadedDBVersion;
-		if (DownloadedDBVersion !== ClientDBVersion) {
-			window.localStorage.clear(); //clear all localstorage after new per sheet versioning
-		}
-		getFromGoogleDrive(wearableSource, gearData);
-		getFromGoogleDrive(weaponsDataSource, weaponsData);
-		getFromGoogleDrive(skillsDataSource, skillsData);
-		getFromGoogleDrive(specializationListSource, specializationList);
+// Nothing is saved until all tables are there, so a failed update keeps the old data
+async function updateTables(sources, version) {
+	const tables = await Promise.all(sources.map(({ url }) => downloadTable(url)));
+	try {
+		// Without the version key the saved tables are not used, they can be mixed
+		localStorage.removeItem(VERSION_KEY);
+		sources.forEach(({ key }, i) => {
+			localStorage.setItem(key, JSON.stringify(tables[i]));
+		});
+		localStorage.setItem(DATE_KEY, Date.now());
+		localStorage.setItem(VERSION_KEY, version);
+	} catch (error) {
+		console.warn("Failed to save the data tables:", error);
+	}
+	return tables;
+}
 
-		Promise.all([
-			...Object.values(gearData),
-			...Object.values(skillsData),
-			...Object.values(weaponsData),
-			...Object.values(specializationList),
-			VendorPromises,
-		])
-			.then(() => {
-				localStorage.setItem("localDBversion", RemoteDBVersion);
-				IsEverythingLoadedPromiseResolve();
-			})
-			.catch(() => {
-				IsEverythingLoadedPromiseReject();
-				window.localStorage.clear();
-				// location.reload();
-			});
+async function loadTables(sources) {
+	const savedVersion = localStorage.getItem(VERSION_KEY);
+	const hasSavedTables =
+		savedVersion !== null &&
+		sources.every(({ key }) => localStorage.getItem(key));
+	const version = await withTimeout(getRemoteVersion()).catch((error) => {
+		console.warn("Failed to get the DB version:", error);
+		return "";
 	});
+	// The data can change without a new version, so it is updated once a day.
+	// No date counts as old, a date in the future too
+	const isOld =
+		Math.abs(Date.now() - localStorage.getItem(DATE_KEY)) > ONE_DAY;
+
+	if (!hasSavedTables || (version && (version !== savedVersion || isOld))) {
+		try {
+			const update = updateTables(sources, version);
+			// A slow update still finishes and is there on the next visit
+			return await (hasSavedTables ? withTimeout(update) : update);
+		} catch (error) {
+			if (!hasSavedTables) {
+				throw error;
+			}
+			console.warn("Failed to update the data tables:", error);
+		}
+	}
+	return sources.map(({ key }) => JSON.parse(localStorage.getItem(key)));
+}
 
 const skillsData = {
 	Skills: null,
@@ -128,15 +145,15 @@ const skillsData = {
 const skillsDataSource = [
 	{
 		key: "Skills",
-		url: process.env.VUE_APP_DATA_URL_SKILLS,
+		url: import.meta.env.VUE_APP_DATA_URL_SKILLS,
 	},
 	{
 		key: "SkillStats",
-		url: process.env.VUE_APP_DATA_URL_SKILL_STATS,
+		url: import.meta.env.VUE_APP_DATA_URL_SKILL_STATS,
 	},
 	{
 		key: "SkillMods",
-		url: process.env.VUE_APP_DATA_URL_SKILL_MODS,
+		url: import.meta.env.VUE_APP_DATA_URL_SKILL_MODS,
 	},
 ];
 
@@ -150,19 +167,19 @@ const weaponsData = {
 const weaponsDataSource = [
 	{
 		key: "Weapons",
-		url: process.env.VUE_APP_DATA_URL_WEAPONS,
+		url: import.meta.env.VUE_APP_DATA_URL_WEAPONS,
 	},
 	{
 		key: "WeaponAttributes",
-		url: process.env.VUE_APP_DATA_URL_WEAPON_ATTRIBUTES,
+		url: import.meta.env.VUE_APP_DATA_URL_WEAPON_ATTRIBUTES,
 	},
 	{
 		key: "WeaponMods",
-		url: process.env.VUE_APP_DATA_URL_WEAPON_MODS,
+		url: import.meta.env.VUE_APP_DATA_URL_WEAPON_MODS,
 	},
 	{
 		key: "WeaponTalents",
-		url: process.env.VUE_APP_DATA_URL_WEAPON_TALENTS,
+		url: import.meta.env.VUE_APP_DATA_URL_WEAPON_TALENTS,
 	},
 ];
 
@@ -173,7 +190,7 @@ const specializationList = {
 const specializationListSource = [
 	{
 		key: "Specialization",
-		url: process.env.VUE_APP_DATA_URL_SPECIALIZATION,
+		url: import.meta.env.VUE_APP_DATA_URL_SPECIALIZATION,
 	},
 ];
 
@@ -195,53 +212,69 @@ const gearData = {
 const wearableSource = [
 	{
 		key: "Chest",
-		url: process.env.VUE_APP_DATA_URL_CHEST,
+		url: import.meta.env.VUE_APP_DATA_URL_CHEST,
 	},
 	{
 		key: "Gloves",
-		url: process.env.VUE_APP_DATA_URL_GLOVES,
+		url: import.meta.env.VUE_APP_DATA_URL_GLOVES,
 	},
 	{
 		key: "Holster",
-		url: process.env.VUE_APP_DATA_URL_HOLSTER,
+		url: import.meta.env.VUE_APP_DATA_URL_HOLSTER,
 	},
 	{
 		key: "Kneepads",
-		url: process.env.VUE_APP_DATA_URL_KNEEPADS,
+		url: import.meta.env.VUE_APP_DATA_URL_KNEEPADS,
 	},
 	{
 		key: "Backpack",
-		url: process.env.VUE_APP_DATA_URL_BACKPACK,
+		url: import.meta.env.VUE_APP_DATA_URL_BACKPACK,
 	},
 	{
 		key: "Mask",
-		url: process.env.VUE_APP_DATA_URL_MASK,
+		url: import.meta.env.VUE_APP_DATA_URL_MASK,
 	},
 	{
 		key: "Attributes",
-		url: process.env.VUE_APP_DATA_URL_GEAR_ATTRIBUTES,
+		url: import.meta.env.VUE_APP_DATA_URL_GEAR_ATTRIBUTES,
 	},
 	{
 		key: "GearMods",
-		url: process.env.VUE_APP_DATA_URL_GEAR_MODS,
+		url: import.meta.env.VUE_APP_DATA_URL_GEAR_MODS,
 	},
 	{
 		key: "GearTalents",
-		url: process.env.VUE_APP_DATA_URL_GEAR_TALENTS,
+		url: import.meta.env.VUE_APP_DATA_URL_GEAR_TALENTS,
 	},
 	{
 		key: "BrandSetBonuses",
-		url: process.env.VUE_APP_DATA_URL_BRAND_SET_BONUSES,
+		url: import.meta.env.VUE_APP_DATA_URL_BRAND_SET_BONUSES,
 	},
 	{
 		key: "StatsMapping",
-		url: process.env.VUE_APP_DATA_URL_STATS_MAPPING,
+		url: import.meta.env.VUE_APP_DATA_URL_STATS_MAPPING,
 	},
 	{
 		key: "BrandsData",
-		url: process.env.VUE_APP_DATA_URL_BRANDS_DATA,
+		url: import.meta.env.VUE_APP_DATA_URL_BRANDS_DATA,
 	},
 ];
+
+const sources = [
+	[wearableSource, gearData],
+	[weaponsDataSource, weaponsData],
+	[skillsDataSource, skillsData],
+	[specializationListSource, specializationList],
+].flatMap(([group, list]) => group.map((source) => ({ ...source, list })));
+
+Promise.all([loadTables(sources), VendorPromises])
+	.then(([tables]) => {
+		sources.forEach(({ key, list }, i) => {
+			list[key] = Promise.resolve(tables[i]);
+		});
+		IsEverythingLoadedPromiseResolve();
+	})
+	.catch(IsEverythingLoadedPromiseReject);
 
 export {
 	IsEverythingLoadedPromise,

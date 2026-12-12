@@ -7,21 +7,20 @@
 				v-model="criticalChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheTables()"
+				@update:model-value="applyCHCandHSDtoTheTables()"
 			></StatInputV2>
 			<StatInputV2
 				:label="'Headshot Chance'"
 				v-model="headshotChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheTables()"
+				@update:model-value="applyCHCandHSDtoTheTables()"
 			></StatInputV2>
 			<div class="spacer"></div>
 		</div>
-		<template v-for="(tablesData, idx) in data">
+		<template v-for="(tablesData, idx) in data" v-bind:key="idx">
 			<div
 				class="weapon-tables-container"
-				v-bind:key="idx"
 				v-if="tablesData"
 			>
 				<span class="ttk-weapon-name">{{ tablesData.weaponName }}</span>
@@ -60,9 +59,10 @@
 		created() {
 			TTKCoreService.subscribeToCoreWeaponData().subscribe(
 				(tableData) => {
-					this.updateTables(tableData);
 					if (this.isCHCandHSDSet()) {
 						this.applyCHCandHSDtoTheTables();
+					} else {
+						this.updateTables(tableData);
 					}
 				}
 			);
@@ -73,9 +73,11 @@
 				this.data = data;
 			},
 			applyCHCandHSDtoTheTables() {
-				TTKCoreService.applyCHCandHSDtoTheTables(
-					this.criticalChance,
-					this.headshotChance
+				this.updateTables(
+					TTKCoreService.getTablesWithCHCandHSD(
+						this.criticalChance,
+						this.headshotChance
+					)
 				);
 			},
 			isCHCandHSDSet() {

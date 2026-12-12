@@ -84,6 +84,7 @@
 	export default {
 		name: "GearSelectionModal",
 		props: ["gearData", "onModalClose", "gearSlot"],
+		emits: ["close"],
 		components: {
 			BasicTile,
 		},

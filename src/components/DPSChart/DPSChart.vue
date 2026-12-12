@@ -3,8 +3,8 @@
 		<span class="section-title"> Damage over Time - Visualisation </span>
 		<div class="toolbar">
 			<Toggle
-				@input="updatedColorBlind()"
 				v-model="isColorblind"
+				@update:model-value="updatedColorBlind()"
 				:label="'Color blind?'"
 			></Toggle>
 			<StatInputV2
@@ -12,14 +12,14 @@
 				v-model="criticalChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheCoreTraces()"
+				@update:model-value="applyCHCandHSDtoTheCoreTraces()"
 			></StatInputV2>
 			<StatInputV2
 				:label="'Headshot Chance'"
 				v-model="headshotChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheCoreTraces()"
+				@update:model-value="applyCHCandHSDtoTheCoreTraces()"
 			></StatInputV2>
 			<div class="spacer"></div>
 		</div>
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-	import Plotly from "plotly.js-dist";
+	import Plotly from "plotly.js-basic-dist";
 	import DPSChartCore from "../../utils/DPSChartCore";
 	import {
 		getPlotlyDefault1,
@@ -62,10 +62,10 @@
 		},
 		created() {
 			DPSChartCore.subscribeToCoreWeaponsTrace().subscribe((weapons) => {
-				this.cacheCoreTraces = weapons;
-				this.updateChart(weapons);
 				if (this.isCHCandHSDSet()) {
 					this.applyCHCandHSDtoTheCoreTraces();
+				} else {
+					this.setCoreTraces(weapons);
 				}
 			});
 		},
@@ -74,17 +74,32 @@
 			Plotly.newPlot(this.target, [], DEFAULT_PLOT, DEFAULT_PLOT_2);
 		},
 		methods: {
+			setCoreTraces(weapons) {
+				this.cacheCoreTraces = weapons;
+				this.updateChart(weapons);
+			},
 			updateChart(weapons) {
 				const weaponTraces = [];
 				for (let i = 0; i < weapons.length; i++) {
 					const weapon = weapons[i];
 					if (weapon) {
-						weapon.line = {
-							dash: this.isColorblind ? dashStyles[i] : undefined,
-							color: colors[i],
-						};
-						weaponTraces.push(weapon);
+						// a copy, because plotly writes the hidden state into the trace
+						weaponTraces.push({
+							...weapon,
+							// lets plotly recognize the weapon after an update,
+							// it goes into css selectors so only plain characters
+							uid: weapon.name.replace(/\W/g, "_"),
+							line: {
+								dash: this.isColorblind ? dashStyles[i] : undefined,
+								color: colors[i],
+							},
+						});
 					}
+				}
+
+				// a single weapon has no legend to show it again
+				if (weaponTraces.length === 1) {
+					weaponTraces[0].visible = true;
 				}
 
 				Plotly.react(
@@ -98,9 +113,11 @@
 				this.updateChart(this.cacheCoreTraces);
 			},
 			applyCHCandHSDtoTheCoreTraces() {
-				DPSChartCore.applyCHCandHSDtoTheCoreTraces(
-					this.criticalChance,
-					this.headshotChance
+				this.setCoreTraces(
+					DPSChartCore.getTracesWithCHCandHSD(
+						this.criticalChance,
+						this.headshotChance
+					)
 				);
 			},
 			isCHCandHSDSet() {

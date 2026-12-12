@@ -16,9 +16,12 @@ class DPSChartCoreService {
 	 * @param {*} weaponStats
 	 */
 	addCoreWeaponTrace(slot, weaponStats) {
+		this._subjects[slot].next(this.buildTrace(slot, weaponStats));
+	}
+
+	buildTrace(slot, weaponStats) {
 		if (weaponStats.weaponName == null) {
-			this._subjects[slot].next(undefined);
-			return;
+			return undefined;
 		}
 
 		let timeToEmptyMagazine = weaponStats.timeToEmptyMagazine;
@@ -46,11 +49,11 @@ class DPSChartCoreService {
 			damageDelta = damage;
 		}
 
-		this._subjects[slot].next({
+		return {
 			name: `${slot}: ${weaponStats.weaponName}`,
 			x: timeAxis,
 			y: damageAxis,
-		});
+		};
 	}
 
 	// I know I know it's duplicated code
@@ -67,17 +70,15 @@ class DPSChartCoreService {
 		]).pipe(debounce(() => timer(300)));
 	}
 
-	applyCHCandHSDtoTheCoreTraces(chc, hsd) {
-		["Primary", "Secondary", "SideArm"].forEach((slot) => {
-			const weaponStat = StatsService.getWeaponStatsPerSlot(
+	// Returns the traces instead of sending them to the subjects,
+	// the chart listens to those and would redraw forever
+	getTracesWithCHCandHSD(chc, hsd) {
+		return ["Primary", "Secondary", "SideArm"].map((slot) =>
+			this.buildTrace(
 				slot,
-				chc,
-				hsd
-			);
-			if (weaponStat.weaponName) {
-				this.addCoreWeaponTrace(slot, weaponStat);
-			}
-		});
+				StatsService.getWeaponStatsPerSlot(slot, chc, hsd)
+			)
+		);
 	}
 }
 

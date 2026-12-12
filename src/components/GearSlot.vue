@@ -335,7 +335,6 @@
 	import { gearData, VendorData } from "../utils/dataImporter";
 	import StatInput from "./StatInput";
 	import TalentSelect from "./GearSlot/TalentSelect";
-	import Vue from "vue";
 	import coreService from "../utils/coreService";
 
 	export default {
@@ -376,42 +375,43 @@
 				this.currentGear.core = this.coreAttributes.find(
 					(attribute) => attribute.label === this.currentGear.filters.core
 				);
-				if (data.coreTwo !== null) {
-					this.currentGear.coreTwo = this.coreAttributes.find(
-						(attribute) => attribute.label === this.currentGear.filters.coreTwo
-					);
-				}
-				if (data.coreThree !== null) {
-					this.currentGear.coreThree = this.coreAttributes.find(
-						(attribute) =>
-							attribute.label === this.currentGear.filters.coreThree
-					);
-				}
-				if (this.currentGear.quality === "Named") {
-					this.currentGear.attributeOne = this.allGearAttributes.find(
-						(attribute) =>
-							attribute.Quality === "N" &&
-							attribute.Stat === this.currentGear.filters.attributeOne
-					);
-				} else {
-					this.currentGear.attributeOne = this.allGearAttributes.find(
-						(attribute) =>
-							attribute.Stat === this.currentGear.filters.attributeOne
-					);
-				}
-				this.currentGear.attributeTwo = this.allGearAttributes.find(
-					(attribute) =>
-						attribute.Stat === this.currentGear.filters.attributeTwo
+				this.setFixedStats();
+				this.currentGear.attributeOne = this.findAttribute(
+					this.currentGear.filters.attributeOne
 				);
-				this.currentGear.attributeThree = this.allGearAttributes.find(
-					(attribute) =>
-						attribute.Stat === this.currentGear.filters.attributeThree
+				this.currentGear.attributeTwo = this.findAttribute(
+					this.currentGear.filters.attributeTwo
 				);
 				if (data.Talent !== null) {
 					this.currentGear.talent = this.allTalents.find((talent) => {
 						return talent.Talent === this.currentGear.filters.talent;
 					});
 				}
+			},
+			// Named items have their own version of some attributes
+			findAttribute(stat) {
+				const attributes = this.allGearAttributes.filter(
+					(attribute) => attribute.Stat === stat
+				);
+				return (
+					(this.currentGear.quality === "Named" &&
+						attributes.find((attribute) => attribute.Quality === "N")) ||
+					attributes[0]
+				);
+			},
+			// The stats that only depend on the item
+			setFixedStats() {
+				// Own copies, core one can be the same stat with another value
+				const findCore = (label) => {
+					const core = coreAttributes.find((core) => core.label === label);
+					return core && { ...core };
+				};
+				const { filters } = this.currentGear;
+				this.currentGear.coreTwo = findCore(filters.coreTwo);
+				this.currentGear.coreThree = findCore(filters.coreThree);
+				this.currentGear.attributeThree = this.findAttribute(
+					filters.attributeThree
+				);
 			},
 			openGearModal() {
 				openGearModal(this.gearList, this.name, this.onModalClose);
@@ -518,7 +518,7 @@
 				return attributes.filter((attribute) => {
 					return !otherAttribute
 						? true
-						: otherAttribute.index !== attribute.index;
+						: otherAttribute.Stat !== attribute.Stat;
 				});
 			},
 			filterGearTalents(talents) {
@@ -550,71 +550,43 @@
 						this.currentGear.attributeTwo = this.allGearAttributes.find(
 							(attribute) => attribute.index === parseInt(splittedIdS[2])
 						);
-						// if (this.currentGear.itemName === "Memento") {
+						this.currentGear.core = this.coreAttributes.find(
+							(attribute) => attribute.index === parseInt(splittedIdS[3])
+						);
+						this.setFixedStats();
+						if (fromUrlGear.quality === "Exotic" && this.currentGear.coreTwo) {
+							this.currentGear.core = this.coreAttributes.find(
+								(attribute) => attribute.label === fromUrlGear.filters.core
+							);
+						}
+						// Places of the typed values in the link, see wearableToIds.
+						// The one of attribute three is not in the link
+						const valueFields = {
+							core: 6,
+							attributeOne: 7,
+							attributeTwo: 8,
+							mod: 9,
+							coreTwo: 12,
+							coreThree: 13,
+							modTwo: 15,
+						};
+						if (fromUrlGear.quality === "Named") {
+							// Old links can have the wrong version of a fixed attribute,
+							// a typed value does not fit the right one then
+							["attributeOne", "attributeTwo"].forEach((stat) => {
+								const fixed = this.findAttribute(fromUrlGear.filters[stat]);
+								if (fixed && fixed !== this.currentGear[stat]) {
+									this.currentGear[stat] = fixed;
+									splittedIdS[valueFields[stat]] = "0";
+								}
+							});
+						}
 						if (
-							this.currentGear.brand === "Exotic" &&
-							this.currentGear.quality === "Exotic" &&
-							this.currentGear.id === 46
+							fromUrlGear.itemName === "Claws Out" &&
+							this.currentGear.attributeTwo === this.currentGear.attributeOne
 						) {
-							/**
-							 * Only perform if Memento (id = 46)
-							 */
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(1)
-							);
-							this.currentGear.coreTwo = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(2)
-							);
-							this.currentGear.coreThree = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(0)
-							);
-							// } else if (this.currentGear.itemName === "NinjaBike") {
-						} else if (
-							this.currentGear.brand === "Exotic" &&
-							this.currentGear.quality === "Exotic" &&
-							this.currentGear.id === 55
-						) {
-							/**
-							 * Only perform if NinjaBike (id = 55)
-							 */
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(1)
-							);
-							this.currentGear.coreTwo = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(2)
-							);
-							this.currentGear.coreThree = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(0)
-							);
-						} else if (this.currentGear.itemName === "Ammo Dump") {
-							/**
-							 * Only perform if Ammo Dump (id = 8, index 23)
-							 */
-							this.currentGear.attributeThree = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Ammo Capacity"
-							);
-							// TODO Break this out as this is not specific to this gear
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
-						} else if (this.currentGear.itemName === "Claws Out") {
-							/**
-							 * Only perform if Claws Out (id = 34, index = 18)
-							 */
-							this.currentGear.attributeTwo = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Melee Damage"
-							);
-							this.currentGear.attributeThree = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Pistol Damage"
-							);
-							// TODO Break this out as this is not specific to this gear
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
-						} else {
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
+							// Opening a Claws Out link used to write Melee Damage twice
+							this.currentGear.attributeTwo = undefined;
 						}
 						this.currentGear.mod = this.gearMods.find(
 							(mod) => mod.index === parseInt(splittedIdS[4])
@@ -626,48 +598,25 @@
 							(talent) => talent.index === parseInt(splittedIdS[5])
 						);
 
-						const stats = [
-							null,
-							"core",
-							"attributeOne",
-							"attributeTwo",
-							"attributeThree",
-							"mod",
-							"coreTwo",
-							"coreThree",
-							"modTwo",
-						];
-						for (let idx = 1; idx < stats.length; idx++) {
-							const stat = stats[idx];
+						// Values left over from the previous build go first, two stats
+						// can be the same object
+						[...Object.keys(valueFields), "attributeThree"].forEach((stat) => {
+							delete this.currentGear[stat]?.StatValue;
+							delete this.currentGear[stat]?.StatValueModTwo;
+						});
+						for (const stat in valueFields) {
 							const currentStatToUpdate = this.currentGear[stat];
-
-							var valueToImport = parseFloat(splittedIdS[5 + idx]);
-							if (stat === "mod") {
-								valueToImport = parseFloat(splittedIdS[4 + idx]);
-							}
-							if (stat === "coreTwo" || stat === "coreThree") {
-								valueToImport = parseFloat(splittedIdS[7 + idx]);
-							}
-							if (stat === "modTwo") {
-								valueToImport = parseFloat(splittedIdS[8 + idx]);
-
-								if (currentStatToUpdate && valueToImport > 0) {
-									// Using Vue set because I want this to be reactive and
-									// to trigger watch deep when it changes into StatInput
-									Vue.set(
-										currentStatToUpdate,
-										"StatValueModTwo",
-										valueToImport
-									);
-								}
-							} else {
-								if (currentStatToUpdate && valueToImport > 0) {
-									// Using Vue set because I want this to be reactive and
-									// to trigger watch deep when it changes into StatInput
-									Vue.set(currentStatToUpdate, "StatValue", valueToImport);
-								}
+							const valueToImport = parseFloat(splittedIdS[valueFields[stat]]);
+							if (currentStatToUpdate && valueToImport > 0) {
+								// Assigning through the reactive object so it stays reactive and
+								// to trigger watch deep when it changes into StatInput
+								const key = stat === "modTwo" ? "StatValueModTwo" : "StatValue";
+								currentStatToUpdate[key] = valueToImport;
 							}
 						}
+					} else {
+						// empty in this build, same as "Empty Slot" in the modal
+						this.currentGear = undefined;
 					}
 				});
 			},

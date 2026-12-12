@@ -22,11 +22,20 @@ function getPlotlyDefault1(yaxisTitle, xaxisTitle, chartTitle) {
 				text: xaxisTitle,
 			},
 		},
-		legend: { orientation: "h" },
+		// a fixed uirevision keeps weapons hidden in the legend when the chart updates
+		legend: { orientation: "h", uirevision: "keep" },
+		// plotly 2 changed the default to "closest", which only shows a tooltip right next to a point
+		hovermode: "x",
 	};
 }
 
-const DEFAULT_PLOT_2 = { showSendToCloud: true, responsive: true };
+const DEFAULT_PLOT_2 = {
+	// hides the "Share chart..." button, which uploads to the Plotly cloud
+	showSendToCloud: false,
+	responsive: true,
+	// shown by default before plotly 2
+	modeBarButtonsToAdd: ["togglespikelines", "v1hovermode"],
+};
 
 function getPlotlyDefault2() {
 	return DEFAULT_PLOT_2;

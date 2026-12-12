@@ -83,12 +83,23 @@
 				for (let i = 0; i < weapons.length; i++) {
 					const weapon = weapons[i];
 					if (weapon) {
-						weapon.line = {
-							dash: this.isColorblind ? dashStyles[i] : undefined,
-							color: colors[i],
-						};
-						weaponTraces.push(weapon);
+						// a copy, because plotly writes the hidden state into the trace
+						weaponTraces.push({
+							...weapon,
+							// lets plotly recognize the weapon after an update,
+							// it goes into css selectors so only plain characters
+							uid: weapon.name.replace(/\W/g, "_"),
+							line: {
+								dash: this.isColorblind ? dashStyles[i] : undefined,
+								color: colors[i],
+							},
+						});
 					}
+				}
+
+				// a single weapon has no legend to show it again
+				if (weaponTraces.length === 1) {
+					weaponTraces[0].visible = true;
 				}
 
 				Plotly.react(

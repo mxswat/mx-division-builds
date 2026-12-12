@@ -19,12 +19,12 @@
 			</div>
 			<template
 				v-for="(slot, id) in modSlots"
+				v-bind:key="id"
 				class="slot-element stat-edit mod-slot"
 			>
 				<div
 					class="slot-element stat-edit mod-slot"
 					v-if="currentSkill.filters[`mod${slot}`] && getModSlotName(slot)"
-					v-bind:key="id"
 				>
 					<v-select
 						:placeholder="getModSlotName(slot)"
@@ -87,7 +87,6 @@
 	import { typeToImgSrc, qualityToCss, getUniqueObject } from "../utils/utils";
 	import { skillsData } from "../utils/dataImporter";
 	import StatInput from "./StatInput";
-	import Vue from "vue";
 	import coreService from "../utils/coreService";
 	import ExpertiseInput from "./ExpertiseInput.vue";
 
@@ -120,7 +119,7 @@
 					);
 				},
 				set(value) {
-					Vue.set(this.currentSkill.expertise, "StatValueExpertise", value);
+					this.currentSkill.expertise.StatValueExpertise = value;
 				},
 			},
 		},
@@ -304,9 +303,9 @@
 								if (this.debug) {
 									console.warn(`Sending Update!`);
 								}
-								// Using Vue set because I want this to be reactive and
+								// Assigning through the reactive object so it stays reactive and
 								// to trigger watch deep when it changes into StatInput
-								Vue.set(currentStatToUpdate, `StatValue${slot}`, valueToImport);
+								currentStatToUpdate[`StatValue${slot}`] = valueToImport;
 							}
 						}
 					}

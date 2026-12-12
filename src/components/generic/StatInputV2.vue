@@ -9,7 +9,7 @@
 				type="number"
 				step="0.1"
 				:max="max"
-				:value="value"
+				:value="modelValue"
 				:placeholder="max"
 				v-on:input="updateValue($event.target.value)"
 			/>
@@ -21,8 +21,9 @@
 <script>
 	export default {
 		name: "StatInputV2",
+		emits: ["update:modelValue"],
 		props: {
-			value: null,
+			modelValue: null,
 			label: null,
 			max: null,
 			showMaxVal: {
@@ -39,7 +40,7 @@
 			updateValue: function(value) {
 				clearTimeout(this.debouceInput);
 				this.debouceInput = setTimeout(() => {
-					this.$emit("input", Number(value));
+					this.$emit("update:modelValue", Number(value));
 				}, 300);
 			},
 		},

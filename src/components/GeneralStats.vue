@@ -2,8 +2,8 @@
 	<div>
 		<span class="section-title">Gearset/Brand bonus</span>
 		<div class="brand-gear-bonus">
-			<template v-for="(stats, brand) in brands">
-				<div class="brand-container" v-bind:key="brand">
+			<template v-for="(stats, brand) in brands" v-bind:key="brand">
+				<div class="brand-container">
 					<span class="brand-name">{{ brand }}</span>
 					<span
 						class="brand-stats"

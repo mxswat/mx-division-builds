@@ -63,7 +63,7 @@ $vs-dropdown-box-shadow: none;
 $vs-border-radius: 0px;
 $vs-dropdown-bg: #151515;
 // Than import the actuall vue-select scss
-@import "vue-select/src/scss/vue-select.scss";
+@import "./vue-select/vue-select.scss";
 
 .vs__dropdown-option {
 	color: white;

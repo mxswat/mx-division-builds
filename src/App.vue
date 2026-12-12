@@ -1,5 +1,5 @@
 <template>
-	<div id="app">
+	<div>
 		<div
 			v-if="!inProduction"
 			style="background-color: red; text-align: center;"
@@ -40,6 +40,7 @@
 			</BasicTile>
 		</div>
 		<v-dialog />
+		<ModalHost />
 	</div>
 </template>
 
@@ -106,6 +107,7 @@
 	@import "ag-grid-community/dist/styles/ag-theme-alpine-dark.css";
 	@import "./style/main.scss";
 	@import "./style/_include-media.scss";
+	@import "./style/vue-js-modal.scss";
 
 	html,
 	body,

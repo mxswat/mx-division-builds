@@ -4,22 +4,22 @@
 			<span class="section-title utility"> (BETA) - {{ skillName }} </span>
 			<div class="toggle-overcharged">
 				<Toggle
-					@input="updatedToggle('Overcharge')"
 					v-model="toggleOvercharge"
+					@update:model-value="updatedToggle('Overcharge')"
 					:label="'Toggle Overcharge'"
 				></Toggle>
 			</div>
 			<div class="toggle-dttoc">
 				<Toggle
-					@input="updatedToggle('DTTOC')"
 					v-model="toggleDTTOC"
+					@update:model-value="updatedToggle('DTTOC')"
 					:label="'Toggle DtTOC'"
 				></Toggle>
 			</div>
 			<div class="toggle-armor">
 				<Toggle
-					@input="updatedToggle('DTA')"
 					v-model="toggleDTA"
+					@update:model-value="updatedToggle('DTA')"
 					:label="toggleDTA ? 'Damage to Armor' : 'Damage to Health'"
 				></Toggle>
 			</div>

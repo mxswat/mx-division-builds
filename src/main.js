@@ -1,40 +1,21 @@
-import Vue from "vue";
+import { createApp } from "vue";
 import App from "./App.vue";
-import VModal from "vue-js-modal";
-import vSelect from "vue-select";
-import VueRouter from "vue-router";
 import router from "./router";
-Vue.config.productionTip = false;
+import VSelect from "./components/VSelect/VSelect.vue";
+import OpenIndicator from "./components/VSelect/OpenIndicator.vue";
+import VDialog from "./components/Modal/VDialog.vue";
+import ModalHost from "./components/Modal/ModalHost.vue";
 
-Vue.use(VModal, {
-	dialog: true,
-	dynamic: true,
-	injectModalsContainer: true,
-});
+const app = createApp(App);
 
-Vue.component("v-select", vSelect);
+app.use(router);
+
+app.component("v-select", VSelect);
 
 // This is used by our custom MenuButton component
-Vue.component("v-select-open-indicator", vSelect['components'].OpenIndicator);
+app.component("v-select-open-indicator", OpenIndicator);
 
-Vue.use(VueRouter);
+app.component("v-dialog", VDialog);
+app.component("ModalHost", ModalHost);
 
-var vueInstance = new Vue({
-	render: (h) => h(App),
-	router,
-}).$mount("#app");
-
-document.addEventListener(
-	"DOMContentLoaded",
-	function() {
-		window.vueInstance = vueInstance;
-	},
-	false
-);
-
-// document.onkeypress = function (e) {
-//   e = e || window.event;
-//   if (e.key == 'x') {
-//     debugger;
-//   }
-// }
+app.mount("#app");

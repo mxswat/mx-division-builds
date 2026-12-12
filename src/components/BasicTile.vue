@@ -1,15 +1,12 @@
-<template functional>
-	<div class="tile outer-border" :class="[props.classes]">
-		<img :src="props.bgImage" class="img-slot-bg" alt="" />
+<template>
+	<div class="tile outer-border" :class="[classes]">
+		<img :src="bgImage" class="img-slot-bg" alt="" />
 		<div class="inner-border"></div>
 		<slot></slot>
 	</div>
 </template>
 
 <script>
-	// https://dev.to/vhoyer/functional-components-in-vue-js-20fl Working
-	// I need to use props.blabla to use the pros in template
-	// Looks like the other articles are wrong
 	export default {
 		name: "BasicTile",
 		props: {

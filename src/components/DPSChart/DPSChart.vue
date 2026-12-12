@@ -3,8 +3,8 @@
 		<span class="section-title"> Damage over Time - Visualisation </span>
 		<div class="toolbar">
 			<Toggle
-				@input="updatedColorBlind()"
 				v-model="isColorblind"
+				@update:model-value="updatedColorBlind()"
 				:label="'Color blind?'"
 			></Toggle>
 			<StatInputV2
@@ -12,14 +12,14 @@
 				v-model="criticalChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheCoreTraces()"
+				@update:model-value="applyCHCandHSDtoTheCoreTraces()"
 			></StatInputV2>
 			<StatInputV2
 				:label="'Headshot Chance'"
 				v-model="headshotChance"
 				v-bind:max="100"
 				:showMaxVal="true"
-				@input="applyCHCandHSDtoTheCoreTraces()"
+				@update:model-value="applyCHCandHSDtoTheCoreTraces()"
 			></StatInputV2>
 			<div class="spacer"></div>
 		</div>

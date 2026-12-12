@@ -7,6 +7,7 @@ import ScreenshotModal from "../components/Modals/ScreenshotModal";
 import VersionModal from "../components/Modals/VersionModal";
 
 import { gearHeaders, weaponsHeaders } from "./agGridDefaults";
+import { modal } from "./modal";
 
 function noScroll(params) {
 	document.body.classList.add("no-scroll");
@@ -22,7 +23,7 @@ const defaultEvents = {
 };
 
 const openGearModal = function(gearList, slot, onModalClose) {
-	window.vueInstance.$modal.show(
+	modal.show(
 		GearSelectionModal,
 		{
 			gearData: gearList,
@@ -30,6 +31,7 @@ const openGearModal = function(gearList, slot, onModalClose) {
 			gearSlot: slot,
 		},
 		{
+			title: "Choose gear",
 			adaptive: true,
 			width: "75%",
 			height: "90%",
@@ -39,7 +41,7 @@ const openGearModal = function(gearList, slot, onModalClose) {
 };
 
 const openSkillsModal = function(skillsList, slot, onModalClose) {
-	window.vueInstance.$modal.show(
+	modal.show(
 		SkillsSelectionModal,
 		{
 			skillsData: skillsList,
@@ -47,6 +49,7 @@ const openSkillsModal = function(skillsList, slot, onModalClose) {
 			skillSlot: slot,
 		},
 		{
+			title: "Choose skill",
 			adaptive: true,
 			width: "75%",
 			height: "90%",
@@ -57,7 +60,7 @@ const openSkillsModal = function(skillsList, slot, onModalClose) {
 };
 
 const openWeaponsModal = function(weaponLists, onModalClose) {
-	window.vueInstance.$modal.show(
+	modal.show(
 		WeaponSelectionModal,
 		{
 			gearData: weaponLists,
@@ -65,6 +68,7 @@ const openWeaponsModal = function(weaponLists, onModalClose) {
 			tableHeaders: weaponsHeaders,
 		},
 		{
+			title: "Choose weapon",
 			adaptive: true,
 			width: "75%",
 			height: "90%",
@@ -75,12 +79,13 @@ const openWeaponsModal = function(weaponLists, onModalClose) {
 };
 
 const openWatchLevelsModal = function(onModalClose) {
-	window.vueInstance.$modal.show(
+	modal.show(
 		WatchLevelsModal,
 		{
 			onModalClose: onModalClose,
 		},
 		{
+			title: "Watch levels",
 			adaptive: true,
 			width: "80%",
 			height: "468px",
@@ -92,10 +97,11 @@ const openWatchLevelsModal = function(onModalClose) {
 };
 
 const openVersionModal = function openVersionModal() {
-	window.vueInstance.$modal.show(
+	modal.show(
 		VersionModal,
 		null,
 		{
+			title: "Patch notes",
 			adaptive: true,
 			width: "75%",
 			height: "80%",
@@ -111,7 +117,7 @@ const openSaveShareModal = function() {
 			? "Command/Cmd"
 			: "CTRL") +
 		" + D on your keyboard.";
-	window.vueInstance.$modal.show("dialog", {
+	modal.show("dialog", {
 		title: "Save & share",
 		text: `Hi, to save your build just bookmark it </br>
         ${bookmarkIt} </br>
@@ -142,7 +148,7 @@ const openSaveShareModal = function() {
 };
 
 const openIssueModal = function() {
-	window.vueInstance.$modal.show("dialog", {
+	modal.show("dialog", {
 		title: "Have you tried turning it off and on again? - Most of IT guys",
 		text: `Are you having issues on the site? </br>
             Press the clean button and wait for the refresh, if you still have problems please report this issue at 
@@ -165,10 +171,11 @@ const openIssueModal = function() {
 };
 
 const openScreenshotModal = function() {
-	window.vueInstance.$modal.show(
+	modal.show(
 		ScreenshotModal,
 		{},
 		{
+			title: "Screenshot",
 			adaptive: true,
 			width: "75%",
 			height: "90%",
@@ -177,7 +184,7 @@ const openScreenshotModal = function() {
 };
 
 const openSafariIOSModal = function() {
-	window.vueInstance.$modal.show("dialog", {
+	modal.show("dialog", {
 		title: "iOS and Safari",
 		text: `Hi, I see you are using iOS and / or Safari, if you have issues with the tool please use Chrome. </br>
             I don't have an iPhone so I can't debug and solve Safari related issuses.
@@ -201,7 +208,7 @@ const openSafariIOSModal = function() {
 };
 
 const openCreditsModal = function openCreditsModal() {
-	window.vueInstance.$modal.show("dialog", {
+	modal.show("dialog", {
 		title: "Credits",
 		text: `
             <p> mxswat </p>

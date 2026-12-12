@@ -105,6 +105,7 @@
 	export default {
 		name: "SkillsSelectionModal",
 		props: ["skillsData", "onModalClose", "skillSlot"],
+		emits: ["close"],
 		components: {
 			BasicTile,
 			MenuButton,

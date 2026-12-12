@@ -335,7 +335,6 @@
 	import { gearData, VendorData } from "../utils/dataImporter";
 	import StatInput from "./StatInput";
 	import TalentSelect from "./GearSlot/TalentSelect";
-	import Vue from "vue";
 	import coreService from "../utils/coreService";
 
 	export default {
@@ -652,19 +651,15 @@
 								valueToImport = parseFloat(splittedIdS[8 + idx]);
 
 								if (currentStatToUpdate && valueToImport > 0) {
-									// Using Vue set because I want this to be reactive and
+									// Assigning through the reactive object so it stays reactive and
 									// to trigger watch deep when it changes into StatInput
-									Vue.set(
-										currentStatToUpdate,
-										"StatValueModTwo",
-										valueToImport
-									);
+									currentStatToUpdate.StatValueModTwo = valueToImport;
 								}
 							} else {
 								if (currentStatToUpdate && valueToImport > 0) {
-									// Using Vue set because I want this to be reactive and
+									// Assigning through the reactive object so it stays reactive and
 									// to trigger watch deep when it changes into StatInput
-									Vue.set(currentStatToUpdate, "StatValue", valueToImport);
+									currentStatToUpdate.StatValue = valueToImport;
 								}
 							}
 						}

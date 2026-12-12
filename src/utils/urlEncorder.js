@@ -101,7 +101,7 @@ coreService
 				encodedBuild = compressToEncodedURIComponent(buildData);
 			}
 			const _router = router;
-			if (_router.history.current.params.encodedBuild !== encodedBuild) {
+			if (_router.currentRoute.value.params.encodedBuild !== encodedBuild) {
 				if (encodedBuild) {
 					router.push({
 						name: "homeId",

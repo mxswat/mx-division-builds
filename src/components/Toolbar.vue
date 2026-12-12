@@ -57,10 +57,12 @@
 			},
 			clear() {
 				// TODO: Yeah this should be changed
-				this.$router.push({
-					name: "home",
-				});
-				location.reload();
+				// the router writes the new URL asynchronously, reload once it is there
+				this.$router
+					.push({
+						name: "home",
+					})
+					.then(() => location.reload());
 			},
 			newBuild() {
 				const routeData = this.$router.resolve({ name: "home" });

@@ -1,11 +1,9 @@
-import VueRouter from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 import InventoryGUI from "./components/InventoryGUI";
 
-// const inventoryGUI = {
-//     template:
-// }
-
-const router = new VueRouter({
+const router = createRouter({
+	// hash history keeps shared links in the same "#/<build>" form as before
+	history: createWebHashHistory(),
 	routes: [
 		{
 			path: "/",

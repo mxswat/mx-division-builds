@@ -3,10 +3,10 @@
 		:placeholder="placeholderText"
 		:clearable="false"
 		label="Talent"
-		:value="value"
+		:model-value="modelValue"
 		:options="talentList"
-		:class="value ? 'tool' : ''"
-		:data-tip="value && value.Desc"
+		:class="modelValue ? 'tool' : ''"
+		:data-tip="modelValue && modelValue.Desc"
 		:filter="filter"
 		@option:selected="updateCurrentTalent"
 		@search:focus="onSearchFocus(true)"
@@ -32,9 +32,10 @@
 <script>
 	export default {
 		name: "GearSlot",
+		emits: ["update:modelValue"],
 		props: {
 			/** CurrentTalent */
-			value: undefined,
+			modelValue: undefined,
 			talentList: undefined,
 			placeholder: undefined,
 		},
@@ -48,7 +49,7 @@
 		},
 		methods: {
 			updateCurrentTalent(talent) {
-				this.$emit("input", talent);
+				this.$emit("update:modelValue", talent);
 			},
 			onSearchFocus(isOnFocus) {
 				this.placeholderText = isOnFocus

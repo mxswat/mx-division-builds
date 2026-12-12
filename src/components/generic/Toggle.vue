@@ -3,7 +3,7 @@
 		<span class="label"> {{ label }} </span>
 		<label class="switch">
 			<input
-				:value="value"
+				:value="modelValue"
 				v-on:change="updateValue($event.target.checked)"
 				type="checkbox"
 			/>
@@ -15,13 +15,14 @@
 <script>
 	export default {
 		name: "Toggle",
+		emits: ["update:modelValue"],
 		props: {
-			value: null,
+			modelValue: null,
 			label: null,
 		},
 		methods: {
 			updateValue: function(value) {
-				this.$emit("input", value);
+				this.$emit("update:modelValue", value);
 			},
 		},
 	};

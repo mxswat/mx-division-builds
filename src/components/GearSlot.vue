@@ -549,71 +549,26 @@
 						this.currentGear.attributeTwo = this.allGearAttributes.find(
 							(attribute) => attribute.index === parseInt(splittedIdS[2])
 						);
-						// if (this.currentGear.itemName === "Memento") {
+						this.currentGear.core = this.coreAttributes.find(
+							(attribute) => attribute.index === parseInt(splittedIdS[3])
+						);
+						// These are fixed by the item, same as in onModalClose
+						const findCore = (label) =>
+							this.coreAttributes.find((attribute) => attribute.label === label);
+						this.currentGear.coreTwo = findCore(fromUrlGear.filters.coreTwo);
+						this.currentGear.coreThree = findCore(fromUrlGear.filters.coreThree);
+						if (fromUrlGear.quality === "Exotic" && this.currentGear.coreTwo) {
+							this.currentGear.core = findCore(fromUrlGear.filters.core);
+						}
+						this.currentGear.attributeThree = this.allGearAttributes.find(
+							(attribute) => attribute.Stat === fromUrlGear.filters.attributeThree
+						);
 						if (
-							this.currentGear.brand === "Exotic" &&
-							this.currentGear.quality === "Exotic" &&
-							this.currentGear.id === 46
+							fromUrlGear.itemName === "Claws Out" &&
+							this.currentGear.attributeTwo === this.currentGear.attributeOne
 						) {
-							/**
-							 * Only perform if Memento (id = 46)
-							 */
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(1)
-							);
-							this.currentGear.coreTwo = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(2)
-							);
-							this.currentGear.coreThree = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(0)
-							);
-							// } else if (this.currentGear.itemName === "NinjaBike") {
-						} else if (
-							this.currentGear.brand === "Exotic" &&
-							this.currentGear.quality === "Exotic" &&
-							this.currentGear.id === 55
-						) {
-							/**
-							 * Only perform if NinjaBike (id = 55)
-							 */
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(1)
-							);
-							this.currentGear.coreTwo = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(2)
-							);
-							this.currentGear.coreThree = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(0)
-							);
-						} else if (this.currentGear.itemName === "Ammo Dump") {
-							/**
-							 * Only perform if Ammo Dump (id = 8, index 23)
-							 */
-							this.currentGear.attributeThree = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Ammo Capacity"
-							);
-							// TODO Break this out as this is not specific to this gear
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
-						} else if (this.currentGear.itemName === "Claws Out") {
-							/**
-							 * Only perform if Claws Out (id = 34, index = 18)
-							 */
-							this.currentGear.attributeTwo = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Melee Damage"
-							);
-							this.currentGear.attributeThree = this.allGearAttributes.find(
-								(attribute) => attribute.Stat === "Pistol Damage"
-							);
-							// TODO Break this out as this is not specific to this gear
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
-						} else {
-							this.currentGear.core = this.coreAttributes.find(
-								(attribute) => attribute.index === parseInt(splittedIdS[3])
-							);
+							// Opening a Claws Out link used to write Melee Damage twice
+							this.currentGear.attributeTwo = undefined;
 						}
 						this.currentGear.mod = this.gearMods.find(
 							(mod) => mod.index === parseInt(splittedIdS[4])
@@ -625,48 +580,31 @@
 							(talent) => talent.index === parseInt(splittedIdS[5])
 						);
 
-						const stats = [
-							null,
-							"core",
-							"attributeOne",
-							"attributeTwo",
-							"attributeThree",
-							"mod",
-							"coreTwo",
-							"coreThree",
-							"modTwo",
-						];
-						// Values left over from the previous build go first, Ammo Dump
-						// and Claws Out have the same attribute in two places
-						stats.forEach((stat) => {
+						// Places of the typed values in the link, see wearableToIds.
+						// The one of attribute three is not in the link
+						const valueFields = {
+							core: 6,
+							attributeOne: 7,
+							attributeTwo: 8,
+							mod: 9,
+							coreTwo: 12,
+							coreThree: 13,
+							modTwo: 15,
+						};
+						// Values left over from the previous build go first, two stats
+						// can be the same object
+						[...Object.keys(valueFields), "attributeThree"].forEach((stat) => {
 							delete this.currentGear[stat]?.StatValue;
 							delete this.currentGear[stat]?.StatValueModTwo;
 						});
-						for (let idx = 1; idx < stats.length; idx++) {
-							const stat = stats[idx];
+						for (const stat in valueFields) {
 							const currentStatToUpdate = this.currentGear[stat];
-
-							var valueToImport = parseFloat(splittedIdS[5 + idx]);
-							if (stat === "mod") {
-								valueToImport = parseFloat(splittedIdS[4 + idx]);
-							}
-							if (stat === "coreTwo" || stat === "coreThree") {
-								valueToImport = parseFloat(splittedIdS[7 + idx]);
-							}
-							if (stat === "modTwo") {
-								valueToImport = parseFloat(splittedIdS[8 + idx]);
-
-								if (currentStatToUpdate && valueToImport > 0) {
-									// Assigning through the reactive object so it stays reactive and
-									// to trigger watch deep when it changes into StatInput
-									currentStatToUpdate.StatValueModTwo = valueToImport;
-								}
-							} else {
-								if (currentStatToUpdate && valueToImport > 0) {
-									// Assigning through the reactive object so it stays reactive and
-									// to trigger watch deep when it changes into StatInput
-									currentStatToUpdate.StatValue = valueToImport;
-								}
+							const valueToImport = parseFloat(splittedIdS[valueFields[stat]]);
+							if (currentStatToUpdate && valueToImport > 0) {
+								// Assigning through the reactive object so it stays reactive and
+								// to trigger watch deep when it changes into StatInput
+								const key = stat === "modTwo" ? "StatValueModTwo" : "StatValue";
+								currentStatToUpdate[key] = valueToImport;
 							}
 						}
 					} else {

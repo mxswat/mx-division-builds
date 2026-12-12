@@ -62,10 +62,10 @@
 		},
 		created() {
 			DPSChartCore.subscribeToCoreWeaponsTrace().subscribe((weapons) => {
-				this.cacheCoreTraces = weapons;
-				this.updateChart(weapons);
 				if (this.isCHCandHSDSet()) {
 					this.applyCHCandHSDtoTheCoreTraces();
+				} else {
+					this.setCoreTraces(weapons);
 				}
 			});
 		},
@@ -74,6 +74,10 @@
 			Plotly.newPlot(this.target, [], DEFAULT_PLOT, DEFAULT_PLOT_2);
 		},
 		methods: {
+			setCoreTraces(weapons) {
+				this.cacheCoreTraces = weapons;
+				this.updateChart(weapons);
+			},
 			updateChart(weapons) {
 				const weaponTraces = [];
 				for (let i = 0; i < weapons.length; i++) {
@@ -98,9 +102,11 @@
 				this.updateChart(this.cacheCoreTraces);
 			},
 			applyCHCandHSDtoTheCoreTraces() {
-				DPSChartCore.applyCHCandHSDtoTheCoreTraces(
-					this.criticalChance,
-					this.headshotChance
+				this.setCoreTraces(
+					DPSChartCore.getTracesWithCHCandHSD(
+						this.criticalChance,
+						this.headshotChance
+					)
 				);
 			},
 			isCHCandHSDSet() {

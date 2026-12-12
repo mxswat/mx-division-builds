@@ -4,6 +4,7 @@ import { test } from "@playwright/test";
 
 const dataDir = path.resolve("test/data");
 const vendorDir = path.join(dataDir, "vendors");
+const fontDir = path.resolve("test/fonts");
 
 export const hasData =
 	fs.existsSync(dataDir) && fs.readdirSync(dataDir).some((f) => f.endsWith(".csv"));
@@ -17,13 +18,16 @@ const isBlockedTracker = (msg) =>
 	msg.text().includes("googletagmanager") || msg.location().url.includes("googletagmanager");
 
 /**
- * Serves the data snapshot, keeps vendor data fixed and blocks outside trackers,
- * then opens the app and waits for the data to load.
+ * Serves the data snapshot and a local copy of the font, keeps vendor data fixed
+ * and blocks outside trackers, then opens the app and waits for the data to load.
  * Returns the page errors and console errors seen so far, the list keeps filling.
  */
 export async function openApp(page, hash = "") {
 	if (!fs.existsSync(vendorDir)) {
 		throw new Error("No vendor snapshot: copy public/vendors/*.json into test/data/vendors");
+	}
+	if (!fs.existsSync(path.join(fontDir, "titillium.css"))) {
+		throw new Error("No font copy: save the Google Fonts css as test/fonts/titillium.css with its woff2 files");
 	}
 	const errors = [];
 	page.on("pageerror", (e) => errors.push(e.message));
@@ -39,10 +43,23 @@ export async function openApp(page, hash = "") {
 		const name = path.basename(new URL(route.request().url()).pathname);
 		return route.fulfill({ path: path.join(vendorDir, name), contentType: "application/json" });
 	});
+	// the chart places its axis titles by font size, so the font must not depend on the network
+	await page.route("https://fonts.googleapis.com/**", (route) =>
+		route.fulfill({ path: path.join(fontDir, "titillium.css"), contentType: "text/css" })
+	);
+	await page.route("https://fonts.gstatic.com/**", (route) => {
+		const name = path.basename(new URL(route.request().url()).pathname);
+		return route.fulfill({
+			path: path.join(fontDir, name),
+			contentType: "font/woff2",
+			headers: { "access-control-allow-origin": "*" },
+		});
+	});
 	await page.route("https://www.googletagmanager.com/**", (route) => route.abort());
 
 	await page.goto(hash ? `./#/${hash}` : "./");
 	await page.getByText("Gearset/Brand bonus").waitFor();
+	await page.evaluate(() => document.fonts.ready.then(() => true));
 	if (hash) await waitForStableUrl(page);
 	return errors;
 }

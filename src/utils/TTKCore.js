@@ -3,6 +3,9 @@ import { debounce } from "rxjs/operators";
 import StatsService from "./statsService";
 import enemyHealthByPlayerScaling from "./enemyHealth";
 
+// More than this counts as not able to kill the enemy
+const MAX_MAGAZINES = 5000;
+
 class DPSChartCoreService {
 	_subjects = {
 		Primary: new BehaviorSubject(),
@@ -43,14 +46,16 @@ class DPSChartCoreService {
 					const ratio = currentScaling.Ratio[j];
 					// const enemyType = enemyTypes[j];
 					const enemyHP = currentScaling.RedHP * ratio;
-					const results = this.recursiveTimeToKillBulletToKill(
+					const results = this.timeToKillBulletToKill(
 						weaponStats,
 						enemyHP
 					);
 					currentRow.push(
-						`${results.timePassed.toFixed(
-							1
-						)}s / ${results.shotsFired.toFixed(0)} `
+						results
+							? `${results.timePassed.toFixed(
+									1
+							  )}s / ${results.shotsFired.toFixed(0)} `
+							: "-"
 					);
 				}
 				rowData.push(currentRow);
@@ -63,47 +68,37 @@ class DPSChartCoreService {
 		};
 	}
 
-	// Reduce enemyHP untill it's 0
-	recursiveTimeToKillBulletToKill(
-		weaponStats,
-		enemyHP,
-		shotsFired = 0,
-		timePassed = 0,
-		reloads = 0
-	) {
-		if (enemyHP <= weaponStats.dmgToOutOfCoverArmoredPerMag) {
-			if (enemyHP == weaponStats.dmgToOutOfCoverArmoredPerMag) {
-				// return calculations with out counting bullets to kill and just return mag size
-			} else {
-				shotsFired += Math.ceil(
-					enemyHP / weaponStats.dmgToOutOfCoverArmored
-				);
-				// -1 because the first shot should always show 0s on the TTK
-				timePassed +=
-					(shotsFired / (weaponStats.rpm / 60) -
-						1 / (weaponStats.rpm / 60)) *
-					1000;
-				timePassed = timePassed / 1000;
-			}
-			return {
-				shotsFired,
-				timePassed,
-				reloads,
-			};
-		} else {
-			const remaningHP =
-				enemyHP - weaponStats.dmgToOutOfCoverArmoredPerMag;
-			shotsFired += weaponStats.totalMagSize;
-			timePassed +=
-				weaponStats.timeToEmptyMagazine + weaponStats.reloadSpeed;
-			return this.recursiveTimeToKillBulletToKill(
-				weaponStats,
-				remaningHP,
-				shotsFired,
-				timePassed,
-				reloads + 1
-			);
+	// Reduce enemyHP until it's 0, returns undefined when the weapon can not do that
+	timeToKillBulletToKill(weaponStats, enemyHP) {
+		const {
+			dmgToOutOfCoverArmored,
+			dmgToOutOfCoverArmoredPerMag,
+			totalMagSize,
+			rpm,
+		} = weaponStats;
+		// Negative values can bring the damage or the magazine down to 0 or less
+		if (
+			!(dmgToOutOfCoverArmored > 0 && totalMagSize > 0) ||
+			enemyHP / dmgToOutOfCoverArmoredPerMag > MAX_MAGAZINES
+		) {
+			return undefined;
 		}
+
+		let shotsFired = 0;
+		let timePassed = 0;
+		while (enemyHP > dmgToOutOfCoverArmoredPerMag) {
+			enemyHP -= dmgToOutOfCoverArmoredPerMag;
+			shotsFired += totalMagSize;
+			timePassed += weaponStats.timeToEmptyMagazine + weaponStats.reloadSpeed;
+		}
+		// When it is exactly one magazine the bullets are not counted
+		if (enemyHP < dmgToOutOfCoverArmoredPerMag) {
+			shotsFired += Math.ceil(enemyHP / dmgToOutOfCoverArmored);
+			// -1 because the first shot should always show 0s on the TTK
+			timePassed += (shotsFired / (rpm / 60) - 1 / (rpm / 60)) * 1000;
+			timePassed = timePassed / 1000;
+		}
+		return { shotsFired, timePassed };
 	}
 
 	// Returns the tables instead of sending them to the subjects,

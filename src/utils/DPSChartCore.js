@@ -1,6 +1,10 @@
 import { BehaviorSubject, combineLatest, timer } from "rxjs";
 import { debounce } from "rxjs/operators";
 import StatsService from "./statsService";
+
+// Normal weapons need less than 100
+const MAX_DATA_POINTS = 1000;
+
 class DPSChartCoreService {
 	_subjects = {
 		Primary: new BehaviorSubject(),
@@ -25,9 +29,12 @@ class DPSChartCoreService {
 		}
 
 		let timeToEmptyMagazine = weaponStats.timeToEmptyMagazine;
-		const dataPointsCount = Math.round(
-			60000 / (timeToEmptyMagazine + weaponStats.reloadSpeed)
-		);
+		const timePerMagazine = timeToEmptyMagazine + weaponStats.reloadSpeed;
+		// Negative values can make the time 0 or negative, nothing to draw then
+		const dataPointsCount =
+			timePerMagazine > 0
+				? Math.min(Math.round(60000 / timePerMagazine), MAX_DATA_POINTS)
+				: 0;
 		const dataPointsToRenderCount = dataPointsCount + 1;
 		let damageDelta = 0;
 		let timeDelta = 0;

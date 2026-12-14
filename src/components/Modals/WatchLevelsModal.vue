@@ -28,7 +28,8 @@
 									levels[ido + stat.index].name
 								}}</span>
 								<StatInput
-									v-model="levels[ido + stat.index].value"
+									:model-value="levels[ido + stat.index].value"
+									@update:model-value="levels[ido + stat.index].value = $event || 0"
 									v-bind:max="levels[ido + stat.index].max"
 									:step="1"
 								></StatInput>

@@ -336,6 +336,7 @@
 	import StatInput from "./StatInput";
 	import TalentSelect from "./GearSlot/TalentSelect";
 	import coreService from "../utils/coreService";
+	import { splitSlot, fieldToValue } from "../utils/buildLink";
 
 	export default {
 		name: "GearSlot",
@@ -537,7 +538,7 @@
 			},
 			initGearData() {
 				coreService.getSlotInit$(this.name).subscribe((ids) => {
-					const splittedIdS = ids.split("-");
+					const splittedIdS = splitSlot(ids, "gear");
 					const gearId = parseInt([splittedIdS[0]]);
 					if (gearId) {
 						const fromUrlGear = new GearBase(
@@ -559,8 +560,13 @@
 								(attribute) => attribute.label === fromUrlGear.filters.core
 							);
 						}
-						// Places of the typed values in the link, see wearableToIds.
-						// The one of attribute three is not in the link
+						if (fromUrlGear.filters.attributeThree === "A") {
+							// Free to choose on Ammo Dump, links before 2026-12 do not have it
+							this.currentGear.attributeThree = this.allGearAttributes.find(
+								(attribute) => attribute.index === parseInt(splittedIdS[16])
+							);
+						}
+						// Places of the typed values in the link, see wearableToIds
 						const valueFields = {
 							core: 6,
 							attributeOne: 7,
@@ -569,6 +575,7 @@
 							coreTwo: 12,
 							coreThree: 13,
 							modTwo: 15,
+							attributeThree: 17,
 						};
 						if (fromUrlGear.quality === "Named") {
 							// Old links can have the wrong version of a fixed attribute,
@@ -600,14 +607,14 @@
 
 						// Values left over from the previous build go first, two stats
 						// can be the same object
-						[...Object.keys(valueFields), "attributeThree"].forEach((stat) => {
+						Object.keys(valueFields).forEach((stat) => {
 							delete this.currentGear[stat]?.StatValue;
 							delete this.currentGear[stat]?.StatValueModTwo;
 						});
 						for (const stat in valueFields) {
 							const currentStatToUpdate = this.currentGear[stat];
-							const valueToImport = parseFloat(splittedIdS[valueFields[stat]]);
-							if (currentStatToUpdate && valueToImport > 0) {
+							const valueToImport = fieldToValue(splittedIdS[valueFields[stat]]);
+							if (currentStatToUpdate && valueToImport !== undefined) {
 								// Assigning through the reactive object so it stays reactive and
 								// to trigger watch deep when it changes into StatInput
 								const key = stat === "modTwo" ? "StatValueModTwo" : "StatValue";

@@ -12,10 +12,12 @@
 			<!-- Expertise -->
 			<div class="slot-element stat-edit">
 				<span class="expertise">Expertise</span>
-				<ExpertiseInput
+				<StatInput
 					v-if="currentSkill['expertise']"
-					v-model="expertiseValue"
-				></ExpertiseInput>
+					v-model="currentSkill['expertise'].StatValueExpertise"
+					v-bind:max="currentSkill['expertise'].max"
+					v-bind:step="1"
+				></StatInput>
 			</div>
 			<template
 				v-for="(slot, id) in modSlots"
@@ -88,13 +90,13 @@
 	import { skillsData } from "../utils/dataImporter";
 	import StatInput from "./StatInput";
 	import coreService from "../utils/coreService";
-	import ExpertiseInput from "./ExpertiseInput.vue";
+	import { splitSlot, fieldToValue } from "../utils/buildLink";
 
 	const modSlots = ["One", "Two", "Three"];
 
 	export default {
 		name: "SkillSlot",
-		components: { StatInput, ExpertiseInput },
+		components: { StatInput },
 		props: {
 			name: undefined,
 			init: null,
@@ -109,19 +111,6 @@
 				skillStats: null,
 				modSlots: modSlots,
 			};
-		},
-		computed: {
-			expertiseValue: {
-				get() {
-					return (
-						this.currentSkill.expertise.StatValueExpertise || 0
-						// this.currentSkill.expertise.max
-					);
-				},
-				set(value) {
-					this.currentSkill.expertise.StatValueExpertise = value;
-				},
-			},
 		},
 		created() {
 			this.typeToImgSrc = typeToImgSrc;
@@ -239,7 +228,7 @@
 							`background: #222; color: #bada55`,
 						);
 					}
-					const splittedIdS = ids.split("-");
+					const splittedIdS = splitSlot(ids, "skill");
 					const skillId = parseInt([splittedIdS[0]]);
 					if (skillId) {
 						const fromUrlGear = new SkillBase(
@@ -285,7 +274,7 @@
 							const slot = slots[idx - 1];
 							const currentStatToUpdate = this.currentSkill[stat];
 
-							var valueToImport = parseFloat(splittedIdS[3 + idx]);
+							var valueToImport = fieldToValue(splittedIdS[3 + idx]);
 
 							if (this.debug) {
 								console.warn(
@@ -299,7 +288,7 @@
 									`valueToImport: ${valueToImport}`,
 								);
 							}
-							if (currentStatToUpdate && valueToImport > 0) {
+							if (currentStatToUpdate && valueToImport !== undefined) {
 								if (this.debug) {
 									console.warn(`Sending Update!`);
 								}

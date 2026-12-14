@@ -20,7 +20,9 @@
 		},
 		methods: {
 			updateValue: function(value) {
-				this.$emit("update:modelValue", Number(value));
+				// Number("") is 0, an empty box is not set. It is also empty after
+				// typing only the minus of a negative value
+				this.$emit("update:modelValue", value === "" ? undefined : Number(value));
 			},
 		},
 	};

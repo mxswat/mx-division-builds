@@ -5,6 +5,37 @@
 		</span>
 		<div class="overflow-handler">
 			<p>- - - - - - - - - - - - - - - - - - - -</p>
+			<p>December 13, 2026</p>
+			<h3>Build link fixes</h3>
+			<h4 style="margin-bottom: -10px;">
+				Build links:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Ammo Dump's third attribute and the typed value of Claws Out's third
+					attribute are now saved in links
+				</li>
+				<li>
+					Expertise shows 30 until you change it, and a typed 0 for expertise or
+					weapon damage is now kept
+				</li>
+				<li>
+					Improvised gear without a core no longer opens with Skill Tier
+				</li>
+			</ul>
+			<h4 style="margin-bottom: -10px;">
+				Stats:
+			</h4>
+			<ul style="padding-left: 1.5rem; list-style-position: outside;">
+				<li>
+					Emptying a box sets it back to its max
+				</li>
+				<li>
+					Very low values no longer stop the stats. Time To Kill shows "-" when
+					the weapon can't kill the target
+				</li>
+			</ul>
+			<p>- - - - - - - - - - - - - - - - - - - -</p>
 			<p>December 12, 2026</p>
 			<h3>Fixes and a faster app</h3>
 			<h4 style="margin-bottom: -10px;">

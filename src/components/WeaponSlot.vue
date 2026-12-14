@@ -18,10 +18,12 @@
 			</div>
 			<div class="slot-element stat-edit">
 				<span class="expertise">Expertise</span>
-				<ExpertiseInput
+				<StatInput
 					v-if="currentWeapon['expertise']"
-					v-model="expertiseValue"
-				></ExpertiseInput>
+					v-model="currentWeapon['expertise'].StatValue"
+					v-bind:max="currentWeapon['expertise'].max"
+					v-bind:step="1"
+				></StatInput>
 			</div>
 			<div class="slot-element stat-edit">
 				<span class="core">{{ currentWeapon.filters["core 1"] }}</span>
@@ -157,14 +159,14 @@
 	import { weaponsData } from "../utils/dataImporter";
 	import { WeaponBase } from "../utils/classes";
 	import coreService from "../utils/coreService";
+	import { splitSlot, fieldToValue } from "../utils/buildLink";
 	import { qualityToCss, getUniqueObject } from "../utils/utils";
 
 	import StatInput from "./StatInput";
-	import ExpertiseInput from "./ExpertiseInput.vue";
 	import MenuButton from "./MenuButton.vue";
 	export default {
 		name: "WeaponSlot",
-		components: { StatInput, ExpertiseInput, MenuButton },
+		components: { StatInput, MenuButton },
 		props: {
 			name: null,
 			init: null,
@@ -181,19 +183,6 @@
 				modSlots: ["optic", "under barrel", "magazine", "muzzle"],
 				showModSlots: false,
 			};
-		},
-		computed: {
-			expertiseValue: {
-				get() {
-					return (
-						this.currentWeapon.expertise.StatValue || 0
-						// this.currentWeapon.expertise.max
-					);
-				},
-				set(value) {
-					this.currentWeapon.expertise.StatValue = value;
-				},
-			},
 		},
 		updated() {
 			// console.log(this.name + "updated!");
@@ -424,7 +413,7 @@
 			},
 			initGearData() {
 				coreService.getSlotInit$(this.name).subscribe((ids) => {
-					const splittedIdS = ids.split("-");
+					const splittedIdS = splitSlot(ids, "weapon");
 					const id = parseInt([splittedIdS[0]]);
 					if (id) {
 						// Like From urlEncoder
@@ -463,8 +452,8 @@
 						for (let idx = 1; idx < stats.length; idx++) {
 							const stat = stats[idx];
 							const currentStatToUpdate = this.currentWeapon[stat];
-							const statValueToImport = parseFloat(splittedIdS[6 + idx]);
-							if (currentStatToUpdate && statValueToImport > 0) {
+							const statValueToImport = fieldToValue(splittedIdS[6 + idx]);
+							if (currentStatToUpdate && statValueToImport !== undefined) {
 								// Assigning through the reactive object so it stays reactive and
 								// to trigger watch deep when it changes into StatInput
 								currentStatToUpdate.StatValue = statValueToImport;

@@ -65,7 +65,7 @@ export async function openApp(page, hash = "") {
 }
 
 // slot init after decoding a link runs on timers and rewrites the link, wait until it settles
-async function waitForStableUrl(page, stableMs = 1000, timeout = 10000) {
+export async function waitForStableUrl(page, stableMs = 1000, timeout = 10000) {
 	const step = 250;
 	let last = page.url();
 	let stableFor = 0;
@@ -85,4 +85,13 @@ export async function openModal(page, text) {
 	await page.locator(".v--modal-box").waitFor();
 	// let the open animation finish
 	await page.waitForTimeout(300);
+}
+
+/** Picks an item in an empty gear slot, returns the slot and the inputs for its values. */
+export async function pickGear(page, slot, name) {
+	const tile = page.locator(`.tile.${slot}`);
+	await tile.getByText("CHOOSE YOUR GEAR").click();
+	await page.locator(".v--modal-box input.search").fill(name);
+	await page.locator(".v--modal-box .name", { hasText: name }).click();
+	return { tile, values: tile.locator("input.stat-value") };
 }

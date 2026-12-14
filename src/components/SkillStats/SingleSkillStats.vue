@@ -411,22 +411,14 @@
 					this.stats.Skills[this.name].skillDetails.expertise.bonusStat
 				);
 				let skillExpertise = 0;
-				if (
-					this.stats.Skills[this.name].skillDetails.expertise.bonusStat ===
-					stat["Stat Bonus"]
-				) {
+				const { bonusStat, StatValueExpertise, max } =
+					this.stats.Skills[this.name].skillDetails.expertise;
+				if (bonusStat === stat["Stat Bonus"]) {
 					skillExpertise =
-						Object.hasOwnProperty.call(
-							this.stats.Skills[this.name].skillDetails.expertise,
-							"StatValueExpertise"
-						) && stat["Expertise Bonus"] === stat["Bonus"]
-							? (this.stats.Skills[this.name].skillDetails.expertise
-									.StatValueExpertise +
-									Number.EPSILON) /
-							  100
-							: (this.stats.Skills[this.name].skillDetails.expertise.max +
-									Number.EPSILON) /
-							  100;
+						StatValueExpertise !== undefined &&
+						stat["Expertise Bonus"] === stat["Bonus"]
+							? (StatValueExpertise + Number.EPSILON) / 100
+							: (max + Number.EPSILON) / 100;
 				}
 				if (this.debug) {
 					console.groupEnd();

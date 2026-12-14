@@ -38,7 +38,12 @@ import {
 	decompressFromEncodedURIComponent,
 } from "lz-string";
 
-import { getByString } from "./utils";
+import {
+	wearableToIds,
+	weaponToIds,
+	skillToIds,
+	specializationToIds,
+} from "./buildLink";
 
 // The link of the build on the page, undefined when it is empty
 let currentLink = undefined;
@@ -46,10 +51,6 @@ let currentLink = undefined;
 let isLoadingLink = false;
 // True until the slots got the items of the link, they still hold the old build
 let isWaitingForSlots = false;
-
-const objectPropToNumber = function(object, path, separator) {
-	return "" + getByString(object, path) + separator;
-};
 
 coreService
 	.subscribeAllSlotsData$()
@@ -69,27 +70,11 @@ coreService
 			Skill1,
 			Skill2,
 		]) => {
-			const wearablesIds = wearableToIds([
-				Mask,
-				Backpack,
-				Chest,
-				Gloves,
-				Holster,
-				Kneepads,
-			]);
-			const weaponsIds = weaponsToIds([Primary, Secondary, SideArm]);
-			const specializationIds = specializationToIds(Specialization);
-			// console.log('newEncoder', {
-			//     wearablesIds: wearablesIds,
-			//     weaponsIds: weaponsIds,
-			//     specializationIds: specializationIds,
-			// });
-			const skillsIds = skillsToIds([Skill1, Skill2]);
 			const buildData = [
-				wearablesIds.join(":"),
-				weaponsIds.join(":"),
-				specializationIds.join(":"),
-				skillsIds.join(":"),
+				...[Mask, Backpack, Chest, Gloves, Holster, Kneepads].map(wearableToIds),
+				...[Primary, Secondary, SideArm].map(weaponToIds),
+				specializationToIds(Specialization),
+				...[Skill1, Skill2].map(skillToIds),
 			].join(":");
 
 			statsService.updateStats({
@@ -135,75 +120,6 @@ coreService
 			}
 		}
 	);
-
-function wearableToIds(wearables) {
-	let ids = [];
-	for (let i = 0; i < wearables.length; i++) {
-		const wearable = wearables[i];
-		ids[i] = "";
-		ids[i] += objectPropToNumber(wearable, "id", "-");
-		ids[i] += objectPropToNumber(wearable, "attributeOne.index", "-");
-		ids[i] += objectPropToNumber(wearable, "attributeTwo.index", "-");
-		ids[i] += objectPropToNumber(wearable, "core.index", "-");
-		ids[i] += objectPropToNumber(wearable, "mod.index", "-");
-		ids[i] += objectPropToNumber(wearable, "talent.index", "-");
-		ids[i] += objectPropToNumber(wearable, "core.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "attributeOne.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "attributeTwo.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "mod.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "coreTwo.index", "-");
-		ids[i] += objectPropToNumber(wearable, "coreThree.index", "-");
-		ids[i] += objectPropToNumber(wearable, "coreTwo.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "coreThree.StatValue", "-");
-		ids[i] += objectPropToNumber(wearable, "modTwo.index", "-");
-		ids[i] += objectPropToNumber(wearable, "modTwo.StatValueModTwo", "");
-	}
-	return ids;
-}
-
-function weaponsToIds(weapons) {
-	let ids = [];
-	for (let i = 0; i < weapons.length; i++) {
-		const weapon = weapons[i];
-		ids[i] = "";
-		ids[i] += objectPropToNumber(weapon, "id", "-");
-		ids[i] += objectPropToNumber(weapon, "attribute 1.index", "-");
-		ids[i] += objectPropToNumber(weapon, "talent.index", "-");
-		ids[i] += objectPropToNumber(weapon, "optic.index", "-");
-		ids[i] += objectPropToNumber(weapon, "under barrel.index", "-");
-		ids[i] += objectPropToNumber(weapon, "magazine.index", "-");
-		ids[i] += objectPropToNumber(weapon, "muzzle.index", "-");
-		ids[i] += objectPropToNumber(weapon, "attribute 1.StatValue", "-");
-		ids[i] += objectPropToNumber(weapon, "core 1.StatValue", "-");
-		ids[i] += objectPropToNumber(weapon, "core 2.StatValue", "-");
-		ids[i] += objectPropToNumber(weapon, "expertise.StatValue", "");
-	}
-	return ids;
-}
-
-function skillsToIds(skills) {
-	let ids = [];
-	for (let i = 0; i < skills.length; i++) {
-		const skill = skills[i];
-		ids[i] = "";
-		ids[i] += objectPropToNumber(skill, "skillID", "-");
-		ids[i] += objectPropToNumber(skill, "modOne.Skill Mod ID", "-");
-		ids[i] += objectPropToNumber(skill, "modTwo.Skill Mod ID", "-");
-		ids[i] += objectPropToNumber(skill, "modThree.Skill Mod ID", "-");
-		ids[i] += objectPropToNumber(skill, "modOne.StatValueModOne", "-");
-		ids[i] += objectPropToNumber(skill, "modTwo.StatValueModTwo", "-");
-		ids[i] += objectPropToNumber(skill, "modThree.StatValueModThree", "-");
-		ids[i] += objectPropToNumber(skill, "expertise.StatValueExpertise", "");
-	}
-	return ids;
-}
-
-function specializationToIds(specialization) {
-	const ids = [];
-	ids[0] = "";
-	ids[0] += objectPropToNumber(specialization, "id", "");
-	return ids;
-}
 
 // A broken link counts as an empty build
 const decompressLink = function(link) {

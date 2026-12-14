@@ -5,7 +5,7 @@
 		</span>
 		<div class="overflow-handler">
 			<p>- - - - - - - - - - - - - - - - - - - -</p>
-			<p>December 13, 2026</p>
+			<p>December 14, 2026</p>
 			<h3>Build link fixes</h3>
 			<h4 style="margin-bottom: -10px;">
 				Build links:
